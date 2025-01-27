@@ -20,11 +20,11 @@ app.listen(port, () =>{
     console.log('Servidor corriendo en http://localhost:${port}');
 });
 
-app.get('/generatePassword', (req, res)=> {
+/**app.get('/generatePassword', (req, res)=> {
     let abc= abc.length
     function password(length){
         for(i=0; i<= length;i++){
 
         }
     }
-});
+});*/
