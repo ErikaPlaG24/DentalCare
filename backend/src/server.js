@@ -1,1 +1,19 @@
-//
+const express = require('express');
+const connectDB = require('./src/config/database');
+const userRoutes = require('./src/routes/userRoutes');
+
+const app = express();
+const port = process.env.PORT || 3000;
+
+connectDB();
+
+app.use(express.json());
+app.use('/api', userRoutes);
+
+app.get('/admin', (req, res)=> {
+    res.send('Holi ADMIN');
+});
+
+app.listen(port, () =>{
+    console.log('Servidor corriendo en http://localhost:${port}');
+});
