@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const prescriptionController = require('../controllers/prescriptionController');
+const prescriptionControllers = require('../controllers/prescriptionControllers');
 
-router.get('/prescriptions', prescriptionController.getPrescriptions);
-router.post('/prescriptions', prescriptionController.createPrescription);
-router.put('/prescriptions/:id', prescriptionController.updatePrescription);
-router.delete('/prescriptions/:id', prescriptionController.deletePrescription);
+router.get('/prescriptions', prescriptionControllers.getPrescriptions);
+router.post('/prescriptions', prescriptionControllers.createPrescription);
+router.put('/prescriptions/:id', prescriptionControllers.updatePrescription);
+router.delete('/prescriptions/:id', prescriptionControllers.deletePrescription);
 
 module.exports = router;

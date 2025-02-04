@@ -14,7 +14,7 @@ const prescriptionSchema = new mongoose.Schema({
         required: true,
     },
     Age: {
-        type: number,
+        type: Number,
         required: true,
     },
     Medicine: {

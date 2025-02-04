@@ -1,20 +1,20 @@
 const express = require('express');
 const router = express.Router();
-const AppointmentController = require('../controllers/appointmentController');
+const AppointmentControllers = require('../controllers/appointmentControllers');
 
 
-router.get('/appointments', AppointmentController.getAppointments);
+router.get('/appointments', AppointmentControllers.getAppointments);
 
 
-router.post('/appointments', AppointmentController.createAppointment);
+router.post('/appointments', AppointmentControllers.createAppointment);
 
 
-router.put('/appointments/:id', AppointmentController.updateAppointment);
+router.put('/appointments/:id', AppointmentControllers.updateAppointment);
 
 
-router.delete('/appointments/:id', AppointmentController.deleteAppointment);
+router.delete('/appointments/:id', AppointmentControllers.deleteAppointment);
 
 
-router.get('appointments/usuario/:id', AppointmentController.getAppointmentsPorUsuario);
+router.get('appointments/usuario/:id', AppointmentControllers.getAppointmentsPorUsuario);
 
 module.exports = router;
