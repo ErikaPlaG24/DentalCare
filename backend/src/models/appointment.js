@@ -4,7 +4,7 @@ const AppointmentSchema = new mongoose.Schema({
   Id_Usuario: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Usuario',
-    required: true
+    
   },
   Fecha_Appointment: {
     type: Date,

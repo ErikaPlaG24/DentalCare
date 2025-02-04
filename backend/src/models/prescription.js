@@ -29,7 +29,7 @@ const prescriptionSchema = new mongoose.Schema({
     Id_User: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
-        required: true,
+        
     }
 
 });
