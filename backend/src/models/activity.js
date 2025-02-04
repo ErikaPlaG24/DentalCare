@@ -1,11 +1,11 @@
 const mongoose = require('mongoose');
 
 const ActivitySchema = new mongoose.Schema({
-  id_activity: {
+  Id_User: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Usuario',
-    required: true
-  },
+    ref: 'User',
+    required: true , 
+},
   name: {
     type: String,
     required: true
