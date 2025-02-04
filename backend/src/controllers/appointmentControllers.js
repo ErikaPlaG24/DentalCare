@@ -11,6 +11,7 @@ exports.getAppointments = async (req, res) => {
 
 exports.createAppointment = async (req, res) => {
   try {
+    console.log(req.body);
     const { Id_Usuario, Fecha_Appointment, Estado_Appointment, Comentarios } = req.body;
 
     if (!Id_Usuario || !Fecha_Appointment || !Estado_Appointment) {

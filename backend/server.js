@@ -14,7 +14,7 @@ app.use(express.json());
 app.use('/api', userRoutes);
 app.use('/api', prescriptionRoutes);
 app.use('/api', activityRoutes);
-app.use('api',appointmentRoutes );
+app.use('/api',appointmentRoutes );
 
 app.get('/', (req, res)=> {
     res.send('Holi');
