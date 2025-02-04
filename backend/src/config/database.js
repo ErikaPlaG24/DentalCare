@@ -3,7 +3,8 @@ require('dotenv').config();
 
 const connectDB = async ()=> {
     try {
-        await mongoose.connect(process.env.MONGO_URI, {
+        const db = process.env.MONGO_URI || 'mongodb://localhost:27017';
+        await mongoose.connect(db, {
             useNewUrlParser: true,
             useUnifiedTopology: true,
         });
@@ -14,3 +15,5 @@ const connectDB = async ()=> {
     }
 
 }
+
+module.exports = connectDB;

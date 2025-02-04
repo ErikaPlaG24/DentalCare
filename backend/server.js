@@ -9,13 +9,18 @@ connectDB();
 
 app.use(express.json());
 app.use('/api', userRoutes);
-app.use('/api', prescriptionRoutes);
-app.use('/api', activityRoutes);
+//app.use('/api', prescriptionRoutes);
+//app.use('/api', activityRoutes);
+
+app.get('/', (req, res)=> {
+    res.send('Holi');
+});
+
 
 app.get('/admin', (req, res)=> {
     res.send('Holi ADMIN');
 });
 
 app.listen(port, () =>{
-    console.log('Servidor corriendo en http://localhost:${port}');
+    console.log(`Servidor corriendo en http://localhost:${port}`);
 });
