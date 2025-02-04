@@ -11,14 +11,14 @@ exports.getActivities = async (req, res) => {
 
 exports.createActivity = async (req, res) => {
   try {
-    const { id_activity, name, create_date, deadline, message, status } = req.body;
+    const { id_user, name, create_date, deadline, message, status } = req.body;
 
-    if (!id_activity || !name || !create_date || !message || !status) {
+    if (!id_user || !name || !create_date || !message || !status) {
       return res.status(400).send({ message: 'Faltan campos requeridos' });
     }
 
     const activity = new Activity({
-      id_activity,
+      id_user,
       name,
       create_date,
       deadline,

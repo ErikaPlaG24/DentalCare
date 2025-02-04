@@ -20,8 +20,8 @@ const AppointmentSchema = new mongoose.Schema({
     type: String,
     default: ''
   }
-}, { timestamps: true }); 
+}); 
 
 const Appointment = mongoose.model('Appointment', AppointmentSchema);
 
-module.exports = Appointment;
+module.exports=Appointment;

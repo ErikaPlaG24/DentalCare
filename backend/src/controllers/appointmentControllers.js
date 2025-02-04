@@ -11,53 +11,33 @@ exports.getAppointments = async (req, res) => {
 
 exports.createAppointment = async (req, res) => {
   try {
-    console.log(req.body);
-    const { Id_Usuario, Fecha_Appointment, Estado_Appointment, Comentarios } = req.body;
-
-    if (!Id_Usuario || !Fecha_Appointment || !Estado_Appointment) {
-      return res.status(400).send({ message: 'Faltan campos requeridos' });
-    }
-
-    const Appointment = new Appointment({
-      Id_Usuario,
-      Fecha_Appointment,
-      Estado_Appointment,
-      Comentarios
-    });
-
-    await Appointment.save();
-    res.status(201).send(Appointment);
+    const appointment = new Appointment(req.body);
+    await appointment.save();
+    res.status(201).send(appointment);
   } catch (error) {
-    res.status(400).send({ message: 'Error al crear la Appointment', error });
+    res.status(400).send(error);
   }
 };
 
 
 exports.updateAppointment = async (req, res) => {
   try {
-    const Appointment = await Appointment.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    
-    if (!Appointment) {
-      return res.status(404).send({ message: 'Appointment no encontrada' });
-    }
-
-    res.status(200).send(Appointment);
+    const appointment = await Appointment.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.status(200).send(appointment);
   } catch (error) {
-    res.status(404).send({ message: 'Error al actualizar la Appointment', error });
+    res.status(404).send(error);
   }
 };
 
 exports.deleteAppointment = async (req, res) => {
   try {
-    const Appointment = await Appointment.findByIdAndDelete(req.params.id);
-
-    if (!Appointment) {
-      return res.status(404).send({ message: 'Appointment no encontrada' });
+    const appointment = await Appointment.findByIdAndDelete(req.params.id);
+    if (!appointment) {
+      return res.status(404).send('appointment not found');
     }
-
-    res.status(204).send();
+    res.status(200).send();
   } catch (error) {
-    res.status(404).send({ message: 'Error al eliminar la Appointment', error });
+    res.status(404).send(error);
   }
 };
 

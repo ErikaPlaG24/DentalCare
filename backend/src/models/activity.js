@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const ActivitySchema = new mongoose.Schema({
-  Id_User: {
+  id_user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
    
@@ -28,7 +28,7 @@ const ActivitySchema = new mongoose.Schema({
     default: 'pendiente',
     required: true
   }
-}, { timestamps: true });
+});
 
 const Activity = mongoose.model('Activity', ActivitySchema);
 

@@ -1,10 +1,7 @@
 const mongoose = require('mongoose');
 
 const prescriptionSchema = new mongoose.Schema({  
-    Id_prescription: {
-        type: Number,
-        required: true,
-    },
+   
     Date_Issue: {
         type: Date,
         required: true,
