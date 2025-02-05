@@ -15,6 +15,8 @@ router.put('/appointments/:id', AppointmentControllers.updateAppointment);
 router.delete('/appointments/:id', AppointmentControllers.deleteAppointment);
 
 
-router.get('appointments/usuario/:id', AppointmentControllers.getAppointmentsPorUsuario);
+router.get('/appointments/:id', AppointmentControllers.getAppointmentById);
 
-module.exports = router;
+router.get('/appointments/user/:id', AppointmentControllers.getappointmentsByUser);
+
+module.exports=router;

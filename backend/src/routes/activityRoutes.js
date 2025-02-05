@@ -10,6 +10,8 @@ router.put('/activities/:id', activityController.updateActivity);
 
 router.delete('/activities/:id', activityController.deleteActivity);
 
-router.get('/activities/usuario/:id', activityController.getActivitiesPerUser);
+router.get('/activities/user/:id', activityController.getActivitiesPerUser);
+
+router.get('/activities/:id', activityController.getActivityById);
 
 module.exports = router;

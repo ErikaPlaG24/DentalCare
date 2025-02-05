@@ -39,3 +39,26 @@ exports.deletePrescription = async (req, res) => {
         res.status(404).send(error);
     }
 };
+
+exports.getprescriptionsByUser = async (req, res) => {
+    try {
+      const prescriptions = await Prescription.find({ Id_User: req.params.id });
+      
+      if (prescriptions.length === 0) {
+        return res.status(404).send({ message: 'No se encontraron  para este usuario' });
+      }
+  
+      res.status(200).send(prescriptions);
+    } catch (error) {
+      res.status(500).send({ message: 'Error al obtener citas del usuario', error });
+    }
+  };
+
+  exports.getprescriptionById = async (req, res) => {
+    try {
+      const prescriptions = await Prescription.findById(req.params.id);
+      res.status(200).send(prescriptions);
+    } catch (error) {
+      res.status(500).send({ message: 'Error al obtener las prescriptions', error });
+    }
+  };

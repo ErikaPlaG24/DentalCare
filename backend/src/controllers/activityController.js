@@ -63,7 +63,7 @@ exports.deleteActivity = async (req, res) => {
 
 exports.getActivitiesPerUser = async (req, res) => {
   try {
-    const activities = await Activity.find({ id_activity: req.params.id });
+    const activities = await Activity.find({ id_user: req.params.id });
     
     if (activities.length === 0) {
       return res.status(404).send({ message: 'No se encontraron actividades para este usuario' });
@@ -72,5 +72,14 @@ exports.getActivitiesPerUser = async (req, res) => {
     res.status(200).send(activities);
   } catch (error) {
     res.status(500).send({ message: 'Error al obtener actividades del usuario', error });
+  }
+};
+
+exports.getActivityById = async (req, res) => {
+  try {
+    const activities = await Activity.findById(req.params.id);
+    res.status(200).send(activities);
+  } catch (error) {
+    res.status(500).send({ message: 'Error al obtener la actividad', error });
   }
 };

@@ -6,5 +6,6 @@ router.post('/users', userController.createUser);
 router.get('/users', userController.getUsers);
 router.put('/users/:id', userController.updateUser);
 router.delete('/users/:id', userController.deleteUser);
+router.get('/users/:id', userController.getUserById);
 
 module.exports = router;

@@ -41,16 +41,25 @@ exports.deleteAppointment = async (req, res) => {
   }
 };
 
-exports.getAppointmentsPorUsuario = async (req, res) => {
+exports.getAppointmentById = async (req, res) => {
   try {
-    const Appointments = await Appointment.find({ Id_Usuario: req.params.id });
-    
-    if (Appointments.length === 0) {
-      return res.status(404).send({ message: 'No se encontraron Appointments para este usuario' });
-    }
-
+    const Appointments = await Appointment.findById(req.params.id);
     res.status(200).send(Appointments);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener Appointments del usuario', error });
-  }
+    res.status(500).send({ message: 'Error al obtener las Appointments', error });
+  }
+};
+
+exports.getappointmentsByUser = async (req, res) => {
+  try {
+    const appointments = await Appointment.find({ Id_Usuario: req.params.id });
+    
+    if (appointments.length === 0) {
+      return res.status(404).send({ message: 'No se encontraron  para este usuario' });
+    }
+
+    res.status(200).send(appointments);
+  } catch (error) {
+    res.status(500).send({ message: 'Error al obtener citas del usuario', error });
+  }
 };

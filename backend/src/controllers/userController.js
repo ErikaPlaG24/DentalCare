@@ -39,3 +39,13 @@ exports.updateUser = async (req, res) => {
       res.status(404).send(error);
     }
   };
+
+  
+exports.getUserById = async (req, res) => {
+  try {
+    const users = await User.findById(req.params.id);
+    res.status(200).send(users);
+  } catch (error) {
+    res.status(500).send(error);
+  }
+};
