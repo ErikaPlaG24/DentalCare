@@ -49,6 +49,6 @@ const diagnosticSchema = new mongoose.Schema({
     },
 });
 
-const Diagnostic = mongoose.model('Diagnostic', userSchema);
+const Diagnostic = mongoose.model('Diagnostic', diagnosticSchema);
 
 module.exports = Diagnostic;
