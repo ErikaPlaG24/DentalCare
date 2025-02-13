@@ -23,9 +23,9 @@ const prescriptionSchema = new mongoose.Schema({
         required: true,
     },
    
-    Id_User: {
+    Id_Appointment: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
+        ref: 'Appointment',
         
     }
 
