@@ -5,7 +5,7 @@ const swaggerOptions = {
   swaggerDefinition: {
     openapi: '3.0.0',
     info: {
-      title: 'CRM API',
+      title: 'API de DentalCare',
       description: 'API para la gestión de un CRM',
       contact: {
         name: 'Manny Bellako',
