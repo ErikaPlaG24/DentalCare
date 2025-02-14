@@ -1,8 +1,12 @@
+//Import Middlewares
+const swaggerMiddleware = require('./src/middlewares/swagger');
+const errorHandler = require('./src/middlewares/errorHandler');
 const express = require('express');
 const connectDB = require('./src/config/database');
 const userRoutes = require('./src/routes/userRoutes');
 const prescriptionRoutes = require('./src/routes/prescriptionRoutes');
 const activityRoutes = require('./src/routes/activityRoutes');
+//Import Middlewares
 const appointmentRoutes = require('./src/routes/appointmentRoutes')
 const diagnosticRoutes = require('./src/routes/diagnosticRoutes');
 
@@ -17,6 +21,12 @@ app.use('/api', prescriptionRoutes);
 app.use('/api', activityRoutes);
 app.use('/api',appointmentRoutes );
 app.use('/api', diagnosticRoutes);
+
+//Integrar Swagger
+swaggerMiddleware(app);
+
+//Middleware de manejor de errores
+app.use(errorHandler);
 
 app.get('/', (req, res)=> {
     res.send('Holi');

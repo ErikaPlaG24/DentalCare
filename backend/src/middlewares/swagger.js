@@ -8,7 +8,7 @@ const swaggerOptions = {
       title: 'CRM API',
       description: 'API para la gestión de un CRM',
       contact: {
-        name: 'Rodrigo Bermejo',
+        name: 'Manny Bellako',
       },
     },
     servers: [
