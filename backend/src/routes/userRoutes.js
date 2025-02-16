@@ -8,6 +8,27 @@ const userController = require('../controllers/userController');
  *   post:
  *     summary: Crea un nuevo usuario
  *     tags: [Usuarios]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               lastname:
+ *                 type: string
+ *               username:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               age:
+ *                 type: number
+ *               phone:
+ *                 type: string
  *     responses:
  *       201:
  *         description: Usuario creado
@@ -42,6 +63,27 @@ router.get('/users', userController.getUsers);
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               lastname:
+ *                 type: string
+ *               username:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               age:
+ *                 type: number
+ *               phone:
+ *                 type: string
  *     responses:
  *       200:
  *         description: Usuario actualizado
