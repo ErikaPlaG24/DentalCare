@@ -7,6 +7,7 @@ const userController = require('../controllers/userController');
  * /users:
  *   post:
  *     summary: Crea un nuevo usuario
+ *     tags: [Usuarios]
  *     responses:
  *       201:
  *         description: Usuario creado
@@ -20,6 +21,7 @@ router.post('/users', userController.createUser);
  * /users:
  *   get:
  *     summary: Obtiene todos los usuarios
+ *     tags: [Usuarios]
  *     responses:
  *       200:
  *         description: Lista de los usuarios
@@ -33,6 +35,7 @@ router.get('/users', userController.getUsers);
  * /users/{id}:
  *   put:
  *     summary: Actualiza un usuario por ID
+ *     tags: [Usuarios]
  *     parameters:
  *       - in: path
  *         name: id
@@ -54,6 +57,7 @@ router.put('/users/:id', userController.updateUser);
  * /users/{id}:
  *   delete:
  *     summary: Elimina un usuario por ID
+ *     tags: [Usuarios]
  *     parameters:
  *       - in: path
  *         name: id
@@ -75,6 +79,7 @@ router.delete('/users/:id', userController.deleteUser);
  * /users/{id}:
  *   get:
  *     summary: Obtiene un usuario por ID
+ *     tags: [Usuarios]
  *     parameters:
  *       - in: path
  *         name: id
