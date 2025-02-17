@@ -6,13 +6,33 @@ const prescriptionController = require('../controllers/prescriptionController');
  * @swagger
  * /prescriptions:
  *   post:
- *     summary: Crea una nueva receta médica
- *     tags: [Recetas]
+ *     summary: Crea una nueva prescripción
+ *     tags: [Prescripciones]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               Date_Issue:
+ *                 type: string
+ *                 format: date
+ *               Patient:
+ *                 type: string
+ *               Age:
+ *                 type: number
+ *               Medicine:
+ *                 type: string
+ *               Prescription:
+ *                 type: string
+ *               Id_Appointment:
+ *                 type: string
  *     responses:
  *       201:
- *         description: Receta creada
+ *         description: Prescripción creada
  *       400:
- *         description: Error al crear receta
+ *         description: Error al crear prescripción
  */
 router.post('/prescriptions', prescriptionController.createPrescription);
 
@@ -21,7 +41,7 @@ router.post('/prescriptions', prescriptionController.createPrescription);
  * /prescriptions:
  *   get:
  *     summary: Obtiene todas las recetas médicas
- *     tags: [Recetas]
+ *     tags: [Prescripciones]
  *     responses:
  *       200:
  *         description: Lista de recetas
@@ -35,7 +55,7 @@ router.get('/prescriptions', prescriptionController.getPrescription);
  * /prescriptions/{id}:
  *   get:
  *     summary: Obtiene una receta por ID
- *     tags: [Recetas]
+ *     tags: [Prescripciones]
  *     parameters:
  *       - in: path
  *         name: id
@@ -56,15 +76,34 @@ router.get('/prescriptions/:id', prescriptionController.getprescriptionById);
  * @swagger
  * /prescriptions/{id}:
  *   put:
- *     summary: Actualiza una receta por ID
- *     tags: [Recetas]
+ *     summary: Actualiza una prescripción por ID
+ *     tags: [Prescripciones]
  *     parameters:
  *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: string
- *     responses:
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               Date_Issue:
+ *                 type: string
+ *                 format: date
+ *               Patient:
+ *                 type: string
+ *               Age:
+ *                 type: number
+ *               Medicine:
+ *                 type: string
+ *               Prescription:
+ *                 type: string
+ *               Id_Appointment:
+ *                 type: string
  *       200:
  *         description: Receta actualizada
  *       404:
@@ -79,7 +118,7 @@ router.put('/prescriptions/:id', prescriptionController.updatePrescription);
  * /prescriptions/{id}:
  *   delete:
  *     summary: Elimina una receta por ID
- *     tags: [Recetas]
+ *     tags: [Prescripciones]
  *     parameters:
  *       - in: path
  *         name: id
