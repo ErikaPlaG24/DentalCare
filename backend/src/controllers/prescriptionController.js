@@ -1,6 +1,6 @@
 const Prescription = require('../models/prescription');
 
-exports.getPrescriptions = async (req, res) => {
+exports.getPrescription = async (req, res) => {
     try {
         const prescriptions =await Prescription.find();
         res.status(200).send(prescriptions); 
@@ -18,7 +18,6 @@ exports.createPrescription = async (req, res) => {
         res.status(400).send(error);
     }
 };
-
 exports.updatePrescription = async (req, res) => {
     try {
         const prescription = await Prescription.findByIdAndUpdate(req.params.id, req.body, { new: true });
