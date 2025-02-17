@@ -28,7 +28,7 @@ router.post('/prescriptions', prescriptionController.createPrescription);
  *       400:
  *         description: Error al obtener recetas
  */
-router.get('/prescriptions', prescriptionController.getPrescriptions);
+router.get('/prescriptions', prescriptionController.getPrescription);
 
 /**
  * @swagger
@@ -50,7 +50,7 @@ router.get('/prescriptions', prescriptionController.getPrescriptions);
  *       400:
  *         description: Error al obtener receta
  */
-router.get('/prescriptions/:id', prescriptionController.getPrescriptionById);
+router.get('/prescriptions/:id', prescriptionController.getprescriptionById);
 
 /**
  * @swagger
