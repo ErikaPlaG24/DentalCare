@@ -2,10 +2,10 @@ const Appointment = require('../models/appointment');
 
 exports.getAppointments = async (req, res) => {
   try {
-    const Appointments = await Appointment.find();
-    res.status(200).send(Appointments);
+    const appointments = await Appointment.find();
+    res.status(200).send(appointments);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener las Appointments', error });
+    res.status(500).send({ message: 'Error al obtener las citas', error: error.message });
   }
 };
 
@@ -15,17 +15,19 @@ exports.createAppointment = async (req, res) => {
     await appointment.save();
     res.status(201).send(appointment);
   } catch (error) {
-    res.status(400).send(error);
+    res.status(400).send({ message: 'Error al crear la cita', error: error.message });
   }
 };
-
 
 exports.updateAppointment = async (req, res) => {
   try {
     const appointment = await Appointment.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!appointment) {
+      return res.status(404).send({ message: 'Cita no encontrada' });
+    }
     res.status(200).send(appointment);
   } catch (error) {
-    res.status(404).send(error);
+    res.status(400).send({ message: 'Error al actualizar la cita', error: error.message });
   }
 };
 
@@ -33,33 +35,34 @@ exports.deleteAppointment = async (req, res) => {
   try {
     const appointment = await Appointment.findByIdAndDelete(req.params.id);
     if (!appointment) {
-      return res.status(404).send('appointment not found');
+      return res.status(404).send({ message: 'Cita no encontrada' });
     }
-    res.status(200).send();
+    res.status(204).send();
   } catch (error) {
-    res.status(404).send(error);
+    res.status(400).send({ message: 'Error al eliminar la cita', error: error.message });
   }
 };
 
 exports.getAppointmentById = async (req, res) => {
   try {
-    const Appointments = await Appointment.findById(req.params.id);
-    res.status(200).send(Appointments);
+    const appointment = await Appointment.findById(req.params.id);
+    if (!appointment) {
+      return res.status(404).send({ message: 'Cita no encontrada' });
+    }
+    res.status(200).send(appointment);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener las Appointments', error });
+    res.status(500).send({ message: 'Error al obtener la cita', error: error.message });
   }
 };
 
-exports.getappointmentsByUser = async (req, res) => {
+exports.getAppointmentsByUser = async (req, res) => {
   try {
     const appointments = await Appointment.find({ Id_Usuario: req.params.id });
-    
     if (appointments.length === 0) {
-      return res.status(404).send({ message: 'No se encontraron  para este usuario' });
+      return res.status(404).send({ message: 'No se encontraron citas para este usuario' });
     }
-
     res.status(200).send(appointments);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener citas del usuario', error });
+    res.status(500).send({ message: 'Error al obtener citas del usuario', error: error.message });
   }
 };

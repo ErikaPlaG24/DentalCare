@@ -6,7 +6,7 @@ exports.createUser = async (req, res) => {
     await user.save();
     res.status(201).send(user);
   } catch (error) {
-    res.status(400).send(error);
+    res.status(400).send({ message: 'Error al crear el usuario', error: error.message });
   }
 };
 
@@ -15,37 +15,42 @@ exports.getUsers = async (req, res) => {
     const users = await User.find();
     res.status(200).send(users);
   } catch (error) {
-    res.status(500).send(error);
+    res.status(500).send({ message: 'Error al obtener los usuarios', error: error.message });
   }
 };
 
 exports.updateUser = async (req, res) => {
-    try {
-      const user = await User.findByIdAndUpdate(req.params.id, req.body, { new: true });
-      res.status(200).send(user);
-    } catch (error) {
-      res.status(404).send(error);
+  try {
+    const user = await User.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!user) {
+      return res.status(404).send({ message: 'Usuario no encontrado' });
     }
-  };
-  
-  exports.deleteUser = async (req, res) => {
-    try {
-      const user = await User.findByIdAndDelete(req.params.id);
-      if (!user) {
-        return res.status(404).send('User not found');
-      }
-      res.status(200).send();
-    } catch (error) {
-      res.status(404).send(error);
-    }
-  };
+    res.status(200).send(user);
+  } catch (error) {
+    res.status(400).send({ message: 'Error al actualizar el usuario', error: error.message });
+  }
+};
 
-  
+exports.deleteUser = async (req, res) => {
+  try {
+    const user = await User.findByIdAndDelete(req.params.id);
+    if (!user) {
+      return res.status(404).send({ message: 'Usuario no encontrado' });
+    }
+    res.status(204).send();
+  } catch (error) {
+    res.status(400).send({ message: 'Error al eliminar el usuario', error: error.message });
+  }
+};
+
 exports.getUserById = async (req, res) => {
   try {
-    const users = await User.findById(req.params.id);
-    res.status(200).send(users);
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).send({ message: 'Usuario no encontrado' });
+    }
+    res.status(200).send(user);
   } catch (error) {
-    res.status(500).send(error);
+    res.status(500).send({ message: 'Error al obtener el usuario', error: error.message });
   }
 };
