@@ -6,13 +6,32 @@ const appointmentController = require('../controllers/appointmentControllers');
  * @swagger
  * /appointments:
  *   post:
- *     summary: Crea una nueva cita médica
+ *     summary: Crea una nueva cita
  *     tags: [Citas]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               Id_Patient:
+ *                 type: string
+ *               Id_Doctor:
+ *                 type: string
+ *               Date_Appointment:
+ *                 type: string
+ *                 format: date
+ *               Appointment_status:
+ *                 type: string
+ *                 enum: ['pendiente', 'confirmada', 'cancelada', 'terminada']
+ *               Comments:
+ *                 type: string
  *     responses:
  *       201:
  *         description: Cita creada
  *       400:
- *         description: Error al crear la cita
+ *         description: Error al crear cita
  */
 router.post('/appointments', appointmentController.createAppointment);
 
@@ -64,6 +83,25 @@ router.get('/appointments/:id', appointmentController.getAppointmentById);
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               Id_Patient:
+ *                 type: string
+ *               Id_Doctor:
+ *                 type: string
+ *               Date_Appointment:
+ *                 type: string
+ *                 format: date
+ *               Appointment_status:
+ *                 type: string
+ *                 enum: ['pendiente', 'confirmada', 'cancelada', 'terminada']
+ *               Comments:
+ *                 type: string
  *     responses:
  *       200:
  *         description: Cita actualizada

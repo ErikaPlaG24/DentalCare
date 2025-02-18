@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const AppointmentSchema = new mongoose.Schema({
-  Id_Patient: {
+Id_Patient: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
    

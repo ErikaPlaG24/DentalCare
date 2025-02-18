@@ -8,6 +8,28 @@ const activityController = require('../controllers/activityController');
  *   post:
  *     summary: Crea una nueva actividad
  *     tags: [Actividades]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               id_user:
+ *                 type: string
+ *               name:
+ *                 type: string
+ *               create_date:
+ *                 type: string
+ *                 format: date
+ *               deadline:
+ *                 type: string
+ *                 format: date
+ *               message:
+ *                 type: string
+ *               status:
+ *                 type: string
+ *                 enum: ['pendiente', 'completado', 'atrasado']
  *     responses:
  *       201:
  *         description: Actividad creada
@@ -64,6 +86,28 @@ router.get('/activities/:id', activityController.getActivityById);
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               id_user:
+ *                 type: string
+ *               name:
+ *                 type: string
+ *               create_date:
+ *                 type: string
+ *                 format: date
+ *               deadline:
+ *                 type: string
+ *                 format: date
+ *               message:
+ *                 type: string
+ *               status:
+ *                 type: string
+ *                 enum: ['pendiente', 'completado', 'atrasado']
  *     responses:
  *       200:
  *         description: Actividad actualizada

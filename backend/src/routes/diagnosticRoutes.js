@@ -6,8 +6,34 @@ const diagnosticController = require('../controllers/diagnosticController');
  * @swagger
  * /diagnostics:
  *   post:
- *     summary: Crea un nuevo diagnostico
+ *     summary: Crea un nuevo diagnóstico
  *     tags: [Diagnosticos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               Id_Patient:
+ *                 type: string
+ *               id_Doctor:
+ *                 type: string
+ *               Id_Prescription:
+ *                 type: string
+ *               Id_Appointment:
+ *                 type: string
+ *               date:
+ *                 type: string
+ *                 format: date
+ *               symptoms:
+ *                 type: string
+ *               remarks:
+ *                 type: string
+ *               diagnostic:
+ *                 type: string
+ *               treatment:
+ *                 type: string
  *     responses:
  *       201:
  *         description: Diagnostico creado
@@ -34,7 +60,7 @@ router.get('/diagnostics', diagnosticController.getDiagnostics);
  * @swagger
  * /diagnostics/{id}:
  *   put:
- *     summary: Actualiza un diagnostico por ID
+ *     summary: Actualiza un diagnóstico por ID
  *     tags: [Diagnosticos]
  *     parameters:
  *       - in: path
@@ -42,6 +68,32 @@ router.get('/diagnostics', diagnosticController.getDiagnostics);
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               Id_Patient:
+ *                 type: string
+ *               id_Doctor:
+ *                 type: string
+ *               Id_Prescription:
+ *                 type: string
+ *               Id_Appointment:
+ *                 type: string
+ *               date:
+ *                 type: string
+ *                 format: date
+ *               symptoms:
+ *                 type: string
+ *               remarks:
+ *                 type: string
+ *               diagnostic:
+ *                 type: string
+ *               treatment:
+ *                 type: string
  *     responses:
  *       200:
  *         description: Diagnostico actualizado
