@@ -21,6 +21,7 @@ const userController = require('../controllers/userController');
  *                 type: string
  *               username:
  *                 type: string
+ *               
  *               email:
  *                 type: string
  *               password:
@@ -29,6 +30,9 @@ const userController = require('../controllers/userController');
  *                 type: number
  *               phone:
  *                 type: string
+ *               role:
+ *                  type: string,
+*                  enum: ['Admin', 'Doctor', 'Patient' , 'Assistent']
  *     responses:
  *       201:
  *         description: Usuario creado
