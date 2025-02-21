@@ -1,16 +1,14 @@
 const mongoose = require('mongoose');
 
 const AppointmentSchema = new mongoose.Schema({
-Id_Patient: {
+  Id_Patient: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-   
-},
-Id_Doctor: {
+  },
+  Id_Doctor: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-   
-},
+  },
   Date_Appointment: {
     type: Date,
     required: true
@@ -22,12 +20,11 @@ Id_Doctor: {
     required: true
   },
   Comments: {
-  Comments: {
     type: String,
     default: ''
   }
-}); 
+});
 
 const Appointment = mongoose.model('Appointment', AppointmentSchema);
 
-module.exports=Appointment;
+module.exports = Appointment;
