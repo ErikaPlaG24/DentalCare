@@ -8,7 +8,7 @@ const diagnosticSchema = new mongoose.Schema({
        
     },
 
-    Id_Doctor: {
+    id_Doctor: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
        
