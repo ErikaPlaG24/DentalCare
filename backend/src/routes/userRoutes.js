@@ -88,6 +88,9 @@ router.get('/users', userController.getUsers);
  *                 type: number
  *               phone:
  *                 type: string
+ *               role:
+ *                  type: string,
+ *                  enum: ['Admin', 'Doctor', 'Patient' , 'Assistent']
  *     responses:
  *       200:
  *         description: Usuario actualizado
