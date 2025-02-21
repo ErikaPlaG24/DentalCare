@@ -22,6 +22,7 @@ Id_Doctor: {
     required: true
   },
   Comments: {
+  Comments: {
     type: String,
     default: ''
   }
