@@ -1,21 +1,21 @@
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
-  username: {
+  userName: {
     type: String,
     required: true,
   },
   name: {
     type: String,
-    required: true,
+    required:false,
   },
   lastname: {
     type: String,
-    required: true,
+    required: false,
   },
   phone: {
     type: String,
-    required: true,
+    required: false,
   },
   email: {
     type: String,
@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema({
   },
   age: {
     type: String,
-    required: true,
+    required: false,
   },
   password: {
     type: String,
@@ -34,7 +34,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ['Admin', 'Doctor', 'Patient' , 'Assistent'],
     default: 'Patient',
-    required: true
+    required: false,
   },
   status: {
     type: String,
