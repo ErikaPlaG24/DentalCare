@@ -1,7 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
-
+const validate = require('../middlewares/validation');
+const authController = require('../controllers/authController');
+const authMiddleware = require('../middlewares/authMiddleware');
+const { body, param, query } = require('express-validator');
 /**
  * @swagger
  * /users:
@@ -15,45 +18,71 @@ const userController = require('../controllers/userController');
  *           schema:
  *             type: object
  *             properties:
- *               name:
- *                 type: string
- *               lastname:
- *                 type: string
- *               username:
+ *               
+ *               userName:
  *                 type: string
  *               
  *               email:
  *                 type: string
  *               password:
  *                 type: string
- *               age:
- *                 type: number
- *               phone:
- *                 type: string
- *               role:
- *                  type: string,
-*                  enum: ['Admin', 'Doctor', 'Patient' , 'Assistent']
+ *               
  *     responses:
  *       201:
  *         description: Usuario creado
  *       400:
  *         description: Error al crear usuario
  */
-router.post('/users', userController.createUser);
+router.post('/users', [
+    body('userName').notEmpty().withMessage('User name is required'),
+    body('email').isEmail().withMessage('Invalid email'),
+    body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
+  ], validate, userController.createUser);
+  
 
-/**
- * @swagger
- * /users:
- *   get:
- *     summary: Obtiene todos los usuarios
- *     tags: [Usuarios]
- *     responses:
- *       200:
- *         description: Lista de los usuarios
- *       400:
- *         description: Error al obtener a los usuarios
- */
-router.get('/users', userController.getUsers);
+  /**
+  * @swagger
+  * /users:
+  *   get:
+  *     summary: Get all users
+  *     tags: [Usuarios]
+  *     parameters:
+  *       - in: query
+  *         name: page
+  *         schema:
+  *           type: integer
+  *           default: 1
+  *         description: Page number
+  *       - in: query
+  *         name: limit
+  *         schema:
+  *           type: integer
+  *           default: 10
+  *         description: Number of items per page
+  *     responses:
+  *       200:
+  *         description: The list of users
+  *         content:
+  *           application/json:
+  *             schema:
+  *               type: object
+  *               properties:
+  *                 total:
+  *                   type: integer
+  *                 page:
+  *                   type: integer
+  *                 limit:
+  *                   type: integer
+  *                 users:
+  *                   type: array
+  *                   items:
+  *                     $ref: '#/userSchema'
+  */
+router.get('/users', [
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
+  query('limit').optional().isInt({ min: 1 }).withMessage('Limit must be a positive integer'),
+], validate, userController.getUsers);
+
 
 /**
  * @swagger
@@ -74,20 +103,14 @@ router.get('/users', userController.getUsers);
  *           schema:
  *             type: object
  *             properties:
- *               name:
- *                 type: string
- *               lastname:
- *                 type: string
- *               username:
+ *              
+ *               userName:
  *                 type: string
  *               email:
  *                 type: string
  *               password:
  *                 type: string
- *               age:
- *                 type: number
- *               phone:
- *                 type: string
+ *               
  *               role:
  *                  type: string,
  *                  enum: ['Admin', 'Doctor', 'Patient' , 'Assistent']
@@ -99,7 +122,12 @@ router.get('/users', userController.getUsers);
  *       400:
  *         description: Error al actualizar el Usuario
  */
-router.put('/users/:id', userController.updateUser);
+router.put('/users/:id', [
+    param('id').isMongoId().withMessage('Invalid user ID'),
+    body('userName').optional().notEmpty().withMessage('User name is required'),
+    body('email').optional().isEmail().withMessage('Invalid email'),
+    body('password').optional().isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
+  ], validate, authMiddleware, userController.updateUser);
 
 /**
  * @swagger
@@ -121,7 +149,9 @@ router.put('/users/:id', userController.updateUser);
  *       400:
  *         description: Error al eliminar Usuario
  */
-router.delete('/users/:id', userController.deleteUser);
+router.delete('/users/:id', [
+    param('id').isMongoId().withMessage('Invalid user ID'),
+  ], validate, authMiddleware, userController.deleteUser);
 
 /**
  * @swagger
@@ -143,6 +173,8 @@ router.delete('/users/:id', userController.deleteUser);
  *       400:
  *         description: Error al obtener usuario
  */
-router.get('/users/:id', userController.getUserById);
+router.get('/users/:id', [
+    param('id').isMongoId().withMessage('Invalid user ID'),
+  ], validate, userController.getUserById);
 
 module.exports = router;
