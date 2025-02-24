@@ -1,4 +1,5 @@
 const express = require('express');
+const { body, param } = require('express-validator');
 const router = express.Router();
 const activityController = require('../controllers/activityController');
 
@@ -21,10 +22,10 @@ const activityController = require('../controllers/activityController');
  *                 type: string
  *               create_date:
  *                 type: string
- *                 format: date
+ *                 format: date-time
  *               deadline:
  *                 type: string
- *                 format: date
+ *                 format: date-time
  *               message:
  *                 type: string
  *               status:
@@ -36,7 +37,14 @@ const activityController = require('../controllers/activityController');
  *       400:
  *         description: Error al crear actividad
  */
-router.post('/activities', activityController.createActivity);
+router.post('/activities', [
+  body('id_user').notEmpty().withMessage('El ID del usuario es obligatorio').isMongoId().withMessage('ID de usuario inválido'),
+  body('name').notEmpty().withMessage('El nombre es obligatorio'),
+  body('create_date').isISO8601().withMessage('Fecha de creación invalida'),
+  body('deadline').optional().isISO8601().withMessage('Fecha límite invalida'),
+  body('message').optional().isString().withMessage('El mensaje debe ser una cadena de texto'),
+  body('status').notEmpty().withMessage('El estado es obligatorio').isIn(['pendiente', 'completado', 'atrasado']).withMessage('Estado inválido')
+], activityController.createActivity);
 
 /**
  * @swagger
@@ -72,7 +80,9 @@ router.get('/activities', activityController.getActivities);
  *       400:
  *         description: Error al obtener actividad
  */
-router.get('/activities/:id', activityController.getActivityById);
+router.get('/activities/:id', [
+  param('id').isMongoId().withMessage('ID inválido')
+], activityController.getActivityById);
 
 /**
  * @swagger
@@ -99,10 +109,10 @@ router.get('/activities/:id', activityController.getActivityById);
  *                 type: string
  *               create_date:
  *                 type: string
- *                 format: date
+ *                 format: date-time
  *               deadline:
  *                 type: string
- *                 format: date
+ *                 format: date-time
  *               message:
  *                 type: string
  *               status:
@@ -114,9 +124,17 @@ router.get('/activities/:id', activityController.getActivityById);
  *       404:
  *         description: Actividad no encontrada
  *       400:
- *         description: Error al actualizar actividad
+ *         description: Error al actualizar la actividad
  */
-router.put('/activities/:id', activityController.updateActivity);
+router.put('/activities/:id', [
+  param('id').isMongoId().withMessage('ID inválido'),
+  body('id_user').optional().notEmpty().withMessage('El ID del usuario es obligatorio').isMongoId().withMessage('ID de usuario inválido'),
+  body('name').optional().notEmpty().withMessage('El nombre es obligatorio'),
+  body('create_date').optional().isISO8601().withMessage('Fecha de creación invaldida'),
+  body('deadline').optional().isISO8601().withMessage('Fecha limite invalida'),
+  body('message').optional().isString().withMessage('El mensaje debe ser una cadena de texto'),
+  body('status').optional().notEmpty().withMessage('El estado es obligatorio').isIn(['pendiente', 'completado', 'atrasado']).withMessage('Estado inválido')
+], activityController.updateActivity);
 
 /**
  * @swagger
@@ -138,6 +156,34 @@ router.put('/activities/:id', activityController.updateActivity);
  *       400:
  *         description: Error al eliminar actividad
  */
-router.delete('/activities/:id', activityController.deleteActivity);
+router.delete('/activities/:id', [
+  param('id').isMongoId().withMessage('ID inválido')
+], activityController.deleteActivity);
+
+/**
+ * @swagger
+ * /activities/user/{id}:
+ *   get:
+ *     summary: Obtiene todas las actividades de un usuario por ID
+ *     tags: [Actividades]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Lista de actividades del usuario
+ *       404:
+ *         description: No se encontraron actividades para este usuario
+ *       400:
+ *         description: Error al obtener actividades del usuario
+ */
+router.get('/activities/user/:id', [
+  param('id').isMongoId().withMessage('ID inválido')
+], activityController.getActivitiesPerUser);
 
 module.exports = router;
+
+//No me saque del proyecto PM, ya quedo //
