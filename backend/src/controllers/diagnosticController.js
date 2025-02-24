@@ -10,14 +10,40 @@ exports.createDiagnostic = async (req, res) => {
   }
 };
 
-exports.getDiagnostics = async (req, res) => {
+
+
+exports.getDiagnostics = async (req, res, next) => {
   try {
-    const diagnostics = await Diagnostic.find();
-    res.status(200).send(diagnostics);
+    const { page = 1, limit = 10 } = req.query;
+
+    const diagnostics = await Diagnostic.find()
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit, 10));
+
+    const totalDiagnostics = await Diagnostic.countDocuments();
+
+    res.status(200).json({
+      total: totalDiagnostics,
+      page: parseInt(page, 10),
+      limit: parseInt(limit, 10),
+      diagnostics,
+    });
   } catch (error) {
-    res.status(500).send(error);
+    next(error);
   }
 };
+
+
+//exports.getDiagnostics = async (req, res) => {
+// try {
+//    const diagnostics = await Diagnostic.find();
+//    res.status(200).send(diagnostics);
+//  } catch (error) {
+//    res.status(500).send(error);
+//  }
+//};
+
+
 
 exports.updateDiagnostic = async (req, res) => {
     try {
@@ -49,3 +75,5 @@ exports.getDiagnosticById = async (req, res) => {
     res.status(500).send(error);
   }
 };
+
+

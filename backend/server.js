@@ -1,4 +1,5 @@
 //Import Middlewares
+require('dotenv').config();
 const swaggerMiddleware = require('./src/middlewares/swagger');
 const errorHandler = require('./src/middlewares/errorHandler');
 
@@ -9,7 +10,7 @@ const prescriptionRoutes = require('./src/routes/prescriptionRoutes');
 const activityRoutes = require('./src/routes/activityRoutes');
 const appointmentRoutes = require('./src/routes/appointmentRoutes')
 const diagnosticRoutes = require('./src/routes/diagnosticRoutes');
-const   authRoutes = require('./src/routes/authRoutes');
+const authRoutes = require('./src/routes/authRoutes');
 
 const app = express();
 const port = process.env.PORT || 3000;

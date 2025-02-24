@@ -1,6 +1,8 @@
 const express = require('express');
+const { body, param, query } = require('express-validator');
 const router = express.Router();
 const diagnosticController = require('../controllers/diagnosticController');
+const validate = require('../middlewares/validation');
 
 /**
  * @swagger
@@ -40,21 +42,59 @@ const diagnosticController = require('../controllers/diagnosticController');
  *       400:
  *         description: Error al crear diagnostico
  */
-router.post('/diagnostics', diagnosticController.createDiagnostic);
+router.post('/diagnostics', [
+  body('date').notEmpty().isISO8601().withMessage('Date is required'),
+  body('symptoms').isString().withMessage('Symptoms are required'),
+  body('remarks').isString().withMessage('Remark are required'),
+  body('diagnostic').isString().withMessage('Diagnostic are required'),
+  body('treatment').isString().withMessage('Treatment are required'),
+], validate, diagnosticController.createDiagnostic);
 
 /**
  * @swagger
  * /diagnostics:
  *   get:
- *     summary: Obtiene todos los diagnosticos
+ *     summary: Obtiene todos los diagnósticos
  *     tags: [Diagnosticos]
+ *     parameters:
+ *       - in: query
+ *         name: pagina
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Número de página
+ *       - in: query
+ *         name: limite
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Cantidad de elementos por página
  *     responses:
  *       200:
- *         description: Lista de los diagnosticos
+ *         description: Lista de diagnósticos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 total:
+ *                   type: integer
+ *                 pagina:
+ *                   type: integer
+ *                 limite:
+ *                   type: integer
+ *                 diagnostics:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Cita'
  *       400:
- *         description: Error al obtener los diagnosticos
+ *         description: Error al obtener diagnosticos
  */
-router.get('/diagnostics', diagnosticController.getDiagnostics);
+
+router.get('/diagnostics', [
+  query('pagina').optional().isInt({ min: 1 }).withMessage('La página debe ser un número entero positivo'),
+  query('limite').optional().isInt({ min: 1 }).withMessage('El límite debe ser un número entero positivo'),
+], validate, diagnosticController.getDiagnostics);
 
 /**
  * @swagger
@@ -102,7 +142,14 @@ router.get('/diagnostics', diagnosticController.getDiagnostics);
  *       400:
  *         description: Error al actualizar el Diagnostico
  */
-router.put('/diagnostics/:id', diagnosticController.updateDiagnostic);
+router.put('/diagnostics/:id', [
+  param('id').isMongoId().withMessage('Invalid diagnostic ID'),
+  body('date').notEmpty().isISO8601().withMessage('Date is required'),
+  body('symptoms').isString().withMessage('Symptoms are required'),
+  body('remarks').isString().withMessage('Remark are required'),
+  body('diagnostic').isString().withMessage('Diagnostic are required'),
+  body('treatment').isString().withMessage('Treatment are required'),
+], validate, diagnosticController.updateDiagnostic);
 
 /**
  * @swagger
@@ -124,7 +171,9 @@ router.put('/diagnostics/:id', diagnosticController.updateDiagnostic);
  *       400:
  *         description: Error al eliminar el Diagnostico
  */
-router.delete('/diagnostics/:id', diagnosticController.deleteDiagnostic);
+router.delete('/diagnostics/:id', [
+  param('id').isMongoId().withMessage('Invalid diagnostic ID'),
+], validate, diagnosticController.deleteDiagnostic);
 
 /**
  * @swagger
@@ -146,6 +195,8 @@ router.delete('/diagnostics/:id', diagnosticController.deleteDiagnostic);
  *       400:
  *         description: Error al obtener el Diagnostico
  */
-router.get('/diagnostics/:id', diagnosticController.getDiagnosticById);
+router.get('/diagnostics/:id', [
+  param('id').isMongoId().withMessage('Invalid diagnostic ID'),
+], validate, diagnosticController.getDiagnosticById);
 
 module.exports = router;

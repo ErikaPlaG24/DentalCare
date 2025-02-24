@@ -9,15 +9,27 @@ exports.createUser = async (req, res) => {
     res.status(400).send(error);
   }
 };
-
-exports.getUsers = async (req, res) => {
+exports.getUsers = async (req, res, next) => {
   try {
-    const users = await User.find();
-    res.status(200).send(users);
+    const { page = 1, limit = 10 } = req.query;
+
+    const Users = await User.find()
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit, 10));
+
+    const totalUsers = await User.countDocuments();
+
+    res.status(200).json({
+      total: totalUsers,
+      page: parseInt(page, 10),
+      limit: parseInt(limit, 10),
+      Users,
+    });
   } catch (error) {
-    res.status(500).send(error);
+    next(error);
   }
 };
+
 
 exports.updateUser = async (req, res) => {
     try {
