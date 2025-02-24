@@ -42,6 +42,12 @@ const router = express.Router();
  *         description: Some server error
  */
 
+router.post('/auth/register', [
+  body('userName').notEmpty().withMessage('User name is required'),
+  body('email').isEmail().withMessage('Invalid email'),
+  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
+], validate, authController.register);
+
 /**
  * @swagger
  * /auth/login:
@@ -77,11 +83,6 @@ const router = express.Router();
  *       500:
  *         description: Some server error
  */
-router.post('/auth/register', [
-  body('userName').notEmpty().withMessage('User name is required'),
-  body('email').isEmail().withMessage('Invalid email'),
-  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
-], validate, authController.register);
 
 router.post('/auth/login', [
   body('email').isEmail().withMessage('Invalid email'),
