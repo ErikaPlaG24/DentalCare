@@ -3,6 +3,7 @@ const router = express.Router();
 const appointmentController = require('../controllers/appointmentControllers');
 const validate = require('../middlewares/validation');
 const authController = require('../controllers/authController');
+const { body, param, query } = require('express-validator');
 
 /**
  * @swagger

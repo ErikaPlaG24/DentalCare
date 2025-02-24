@@ -1,7 +1,8 @@
 const express = require('express');
+const { body, param, query } = require('express-validator');
 const router = express.Router();
 const diagnosticController = require('../controllers/diagnosticController');
-const Diagnostic = require('../models/diagnostic');
+const validate = require('../middlewares/validation');
 
 /**
  * @swagger
@@ -41,54 +42,36 @@ const Diagnostic = require('../models/diagnostic');
  *       400:
  *         description: Error al crear diagnostico
  */
-router.post('/diagnostics', diagnosticController.createDiagnostic);
-
-/**
- * @swagger
- * /diagnostics:
- *   get:
- *     summary: Obtiene todos los diagnosticos
- *     tags: [Diagnosticos]
- *     responses:
- *       200:
- *         description: Lista de los diagnosticos
- *       400:
- *         description: Error al obtener los diagnosticos
- */
-
-
 router.post('/diagnostics', [
   body('date').notEmpty().isISO8601().withMessage('Date is required'),
   body('symptoms').isString().withMessage('Symptoms are required'),
   body('remarks').isString().withMessage('Remark are required'),
   body('diagnostic').isString().withMessage('Diagnostic are required'),
   body('treatment').isString().withMessage('Treatment are required'),
-  
 ], validate, diagnosticController.createDiagnostic);
-
 
 /**
  * @swagger
  * /diagnostics:
  *   get:
- *     summary: Get all diagnostics
- *     tags: [Diagnostics]
+ *     summary: Obtiene todos los diagnósticos
+ *     tags: [Diagnosticos]
  *     parameters:
  *       - in: query
- *         name: page
+ *         name: pagina
  *         schema:
  *           type: integer
  *           default: 1
- *         description: Page number
+ *         description: Número de página
  *       - in: query
- *         name: limit
+ *         name: limite
  *         schema:
  *           type: integer
  *           default: 10
- *         description: Number of items per page
+ *         description: Cantidad de elementos por página
  *     responses:
  *       200:
- *         description: The list of diagnostics
+ *         description: Lista de diagnósticos
  *         content:
  *           application/json:
  *             schema:
@@ -96,36 +79,22 @@ router.post('/diagnostics', [
  *               properties:
  *                 total:
  *                   type: integer
- *                 page:
+ *                 pagina:
  *                   type: integer
- *                 limit:
+ *                 limite:
  *                   type: integer
- *                 orders:
+ *                 diagnostics:
  *                   type: array
  *                   items:
- *                     $ref: '#/components/schemas/Diagnostic'
+ *                     $ref: '#/components/schemas/Cita'
+ *       400:
+ *         description: Error al obtener diagnosticos
  */
 
-exports.getDiagnostics = async (req, res, next) => {
-    try {
-      const { page = 1, limit = 10 } = req.query;
-  
-      const diagnostics = await Diagnostic.find()
-        .skip((page - 1) * limit)
-        .limit(parseInt(limit, 10));
-  
-      const totalTiagnostics = await Diagnostic.countDocuments();
-  
-      res.status(200).json({
-        total: totalDiagnostics,
-        page: parseInt(page, 10),
-        limit: parseInt(limit, 10),
-        diagnostics,
-      });
-    } catch (error) {
-      next(error);
-    }
-  };
+router.get('/diagnostics', [
+  query('pagina').optional().isInt({ min: 1 }).withMessage('La página debe ser un número entero positivo'),
+  query('limite').optional().isInt({ min: 1 }).withMessage('El límite debe ser un número entero positivo'),
+], validate, diagnosticController.getDiagnostics);
 
 /**
  * @swagger
@@ -173,7 +142,14 @@ exports.getDiagnostics = async (req, res, next) => {
  *       400:
  *         description: Error al actualizar el Diagnostico
  */
-router.put('/diagnostics/:id', diagnosticController.updateDiagnostic);
+router.put('/diagnostics/:id', [
+  param('id').isMongoId().withMessage('Invalid diagnostic ID'),
+  body('date').notEmpty().isISO8601().withMessage('Date is required'),
+  body('symptoms').isString().withMessage('Symptoms are required'),
+  body('remarks').isString().withMessage('Remark are required'),
+  body('diagnostic').isString().withMessage('Diagnostic are required'),
+  body('treatment').isString().withMessage('Treatment are required'),
+], validate, diagnosticController.updateDiagnostic);
 
 /**
  * @swagger
@@ -195,7 +171,9 @@ router.put('/diagnostics/:id', diagnosticController.updateDiagnostic);
  *       400:
  *         description: Error al eliminar el Diagnostico
  */
-router.delete('/diagnostics/:id', diagnosticController.deleteDiagnostic);
+router.delete('/diagnostics/:id', [
+  param('id').isMongoId().withMessage('Invalid diagnostic ID'),
+], validate, diagnosticController.deleteDiagnostic);
 
 /**
  * @swagger
@@ -217,6 +195,8 @@ router.delete('/diagnostics/:id', diagnosticController.deleteDiagnostic);
  *       400:
  *         description: Error al obtener el Diagnostico
  */
-router.get('/diagnostics/:id', diagnosticController.getDiagnosticById);
+router.get('/diagnostics/:id', [
+  param('id').isMongoId().withMessage('Invalid diagnostic ID'),
+], validate, diagnosticController.getDiagnosticById);
 
 module.exports = router;

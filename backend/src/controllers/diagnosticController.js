@@ -20,13 +20,13 @@ exports.getDiagnostics = async (req, res, next) => {
       .skip((page - 1) * limit)
       .limit(parseInt(limit, 10));
 
-    const totalDignostics = await Diagnostic.countDocuments();
+    const totalDiagnostics = await Diagnostic.countDocuments();
 
     res.status(200).json({
       total: totalDiagnostics,
       page: parseInt(page, 10),
       limit: parseInt(limit, 10),
-      products,
+      diagnostics,
     });
   } catch (error) {
     next(error);
