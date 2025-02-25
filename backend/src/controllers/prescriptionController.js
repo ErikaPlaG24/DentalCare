@@ -1,13 +1,25 @@
 const Prescription = require('../models/prescription');
 
-exports.getPrescription = async (req, res) => {
-    try {
-        const prescriptions =await Prescription.find();
-        res.status(200).send(prescriptions); 
-    }   catch (error) {
-        res.status(500).send(error);
-    }
-    };
+exports.getPrescription = async (req, res, next) => {
+  try {
+      const { page = 1, limit = 10 } = req.query;
+
+      const prescriptions = await Prescription.find()
+          .skip((page - 1) * limit)
+          .limit(parseInt(limit, 10));
+
+      const totalPrescriptions = await Prescription.countDocuments();
+
+      res.status(200).json({
+          total: totalPrescriptions,
+          page: parseInt(page, 10),
+          limit: parseInt(limit, 10),
+          prescriptions,
+      });
+  } catch (error) {
+      next(error);
+  }
+};
 
 exports.createPrescription = async (req, res) => {
     try {

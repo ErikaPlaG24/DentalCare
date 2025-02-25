@@ -47,9 +47,36 @@ router.post('/activities', activityController.createActivity);
  *     responses:
  *       200:
  *         description: Lista de actividades
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 total:
+ *                   type: integer
+ *                 activities:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id_user:
+ *                         type: string
+ *                       name:
+ *                         type: string
+ *                       create_date:
+ *                         type: string
+ *                         format: date
+ *                       deadline:
+ *                         type: string
+ *                         format: date
+ *                       message:
+ *                         type: string
+ *                       status:
+ *                         type: string
+ *                         enum: ['pendiente', 'completado', 'atrasado']
  *       400:
- *         description: Error al obtener actividades
- */
+ *         description: Error al obtener actividades
+ */
 router.get('/activities', activityController.getActivities);
 
 /**

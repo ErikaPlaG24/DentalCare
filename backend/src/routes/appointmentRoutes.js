@@ -1,74 +1,32 @@
 const express = require('express');
 const router = express.Router();
-const appointmentController = require('../controllers/appointmentControllers');
-const validate = require('../middlewares/validation');
-const authController = require('../controllers/authController');
-const { body, param, query } = require('express-validator');
+const AppointmentControllers = require('../controllers/appointmentControllers');
+
+
+router.get('/appointments', AppointmentControllers.getAppointments);
 
 /**
  * @swagger
- * /appointments:
- *   post:
- *     summary: Crea una nueva cita
- *     tags: [Citas]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               Id_Patient:
- *                 type: string
- *               Id_Doctor:
- *                 type: string
- *               Date_Appointment:
- *                 type: string
- *                 format: date
- *               Appointment_status:
- *                 type: string
- *                 enum: ['pendiente', 'confirmada', 'cancelada', 'terminada']
- *               Comments:
- *                 type: string
- *     responses:
- *       201:
- *         description: Cita creada
- *       400:
- *         description: Error al crear cita
- */
-
-router.post('/citas', [
-    body('Id_Paciente').notEmpty().withMessage('El ID del paciente es necesario').isMongoId().withMessage('ID de paciente inválido'),
-    body('Id_Doctor').notEmpty().withMessage('El ID del doctor es necesario').isMongoId().withMessage('ID de doctor inválido'),
-    body('Fecha_Cita').notEmpty().withMessage('La fecha de la cita es necesaria').isISO8601().withMessage('Formato de fecha inválido'),
-    body('Estado_Cita').notEmpty().withMessage('El estado de la cita es necesario')
-      .isIn(['pendiente', 'confirmada', 'cancelada', 'terminada']).withMessage('Estado de cita inválido'),
-    body('Comentarios').optional().isString().withMessage('Los comentarios deben ser un texto'),
-  ], validate, appointmentController.createAppointment);
-  
-
-/**
- * @swagger
- * /citas:
+ * /diagnostics:
  *   get:
- *     summary: Obtiene todas las citas médicas
- *     tags: [Citas]
+ *     summary: Obtiene todos los diagnósticos
+ *     tags: [Diagnosticos]
  *     parameters:
  *       - in: query
  *         name: pagina
  *         schema:
  *           type: integer
  *           default: 1
- *         description: Número de página
+ *         description: Número de página
  *       - in: query
  *         name: limite
  *         schema:
  *           type: integer
  *           default: 10
- *         description: Cantidad de elementos por página
+ *         description: Cantidad de elementos por página
  *     responses:
  *       200:
- *         description: Lista de citas
+ *         description: Lista de diagnósticos
  *         content:
  *           application/json:
  *             schema:
@@ -80,118 +38,47 @@ router.post('/citas', [
  *                   type: integer
  *                 limite:
  *                   type: integer
- *                 citas:
+ *                 diagnostics:
  *                   type: array
  *                   items:
- *                     $ref: '#/components/schemas/Cita'
+ *                     type: object
+ *                     properties:
+ *                       Id_Patient:
+ *                         type: string
+ *                       id_Doctor:
+ *                         type: string
+ *                       Id_Prescription:
+ *                         type: string
+ *                       Id_Appointment:
+ *                         type: string
+ *                       date:
+ *                         type: string
+ *                         format: date
+ *                       symptoms:
+ *                         type: string
+ *                       remarks:
+ *                         type: string
+ *                       diagnostic:
+ *                         type: string
+ *                       treatment:
+ *                         type: string
  *       400:
- *         description: Error al obtener citas
- */
+ *         description: Error al obtener diagnósticos
+ */
 
-router.get('/citas', [
-    query('pagina').optional().isInt({ min: 1 }).withMessage('La página debe ser un número entero positivo'),
-    query('limite').optional().isInt({ min: 1 }).withMessage('El límite debe ser un número entero positivo'),
-  ], validate, appointmentController.getAppointments);
 
-/**
- * @swagger
- * /appointments/{id}:
- *   get:
- *     summary: Obtiene una cita por ID
- *     tags: [Citas]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Cita encontrada
- *       404:
- *         description: Cita no encontrada
- *       400:
- *         description: Error al obtener cita
- */
+router.post('/appointments', AppointmentControllers.createAppointment);
 
-router.get('/citas/:id', [
-    param('id').isMongoId().withMessage('ID de cita inválido'),
-  ], validate, appointmentController.getAppointmentById);
-  
 
-/**
- * @swagger
- * /appointments/{id}:
- *   put:
- *     summary: Actualiza una cita por ID
- *     tags: [Citas]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               Id_Patient:
- *                 type: string
- *               Id_Doctor:
- *                 type: string
- *               Date_Appointment:
- *                 type: string
- *                 format: date
- *               Appointment_status:
- *                 type: string
- *                 enum: ['pendiente', 'confirmada', 'cancelada', 'terminada']
- *               Comments:
- *                 type: string
- *     responses:
- *       200:
- *         description: Cita actualizada
- *       404:
- *         description: Cita no encontrada
- *       400:
- *         description: Error al actualizar cita
- */
+router.put('/appointments/:id', AppointmentControllers.updateAppointment);
 
-router.put('/appointments/:id', [
-    param('id').isMongoId().withMessage('ID invalida'),
-    body('Id_Patient').optional().isMongoId().withMessage('ID del paciente invalida'),
-    body('Id_Doctor').optional().isMongoId().withMessage('ID del doctor invalida'),
-    body('Date_Appointment').optional().isISO8601().withMessage('ID de la cita invalida'),
-    body('Appointment_status').optional().isIn(['pendiente', 'confirmada', 'cancelada', 'terminada']).withMessage('Estado de la cita invalido'),
-    body('Comments').optional().isString().withMessage('Los comentarios deben de ser un texto'),
-  ], validate, appointmentController.updateAppointment);
-  
 
-/**
- * @swagger
- * /appointments/{id}:
- *   delete:
- *     summary: Elimina una cita por ID
- *     tags: [Citas]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Cita eliminada
- *       404:
- *         description: Cita no encontrada
- *       400:
- *         description: Error al eliminar cita
- */
-router.delete('/appointments/:id', [
-    param('id').isMongoId().withMessage('ID invalida'),
-  ], validate, appointmentController.deleteAppointment);
+router.delete('/appointments/:id', AppointmentControllers.deleteAppointment);
+
+
+router.get('/appointments/:id', AppointmentControllers.getAppointmentById);
+
+router.get('/appointments/user/:id', AppointmentControllers.getappointmentsByUser);
 
 module.exports = router;
 

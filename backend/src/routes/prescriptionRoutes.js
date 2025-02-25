@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const prescriptionController = require('../controllers/prescriptionController');
+const validate = require('../middlewares/validation');
+const { body, param, query } = require('express-validator');
 
 /**
  * @swagger
@@ -34,7 +36,14 @@ const prescriptionController = require('../controllers/prescriptionController');
  *       400:
  *         description: Error al crear prescripción
  */
-router.post('/prescriptions', prescriptionController.createPrescription);
+router.post('/prescriptions', [
+    body('Date_Issue').notEmpty().isISO8601().withMessage('Date_Issue is required and must be a valid date'),
+    body('Patient').notEmpty().withMessage('Patient is required'),
+    body('Age').notEmpty().isInt({ min: 0 }).withMessage('Age is required and must be a positive integer'),
+    body('Medicine').notEmpty().withMessage('Medicine is required'),
+    body('Prescription').notEmpty().withMessage('Prescription is required'),
+    body('Id_Appointment').notEmpty().isMongoId().withMessage('Id_Appointment must be a valid Mongo ID'),
+], validate, prescriptionController.createPrescription);
 
 /**
  * @swagger
@@ -45,10 +54,38 @@ router.post('/prescriptions', prescriptionController.createPrescription);
  *     responses:
  *       200:
  *         description: Lista de recetas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 total:
+ *                   type: integer
+ *                 prescriptions:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       Date_Issue:
+ *                         type: string
+ *                         format: date
+ *                       Patient:
+ *                         type: string
+ *                       Age:
+ *                         type: number
+ *                       Medicine:
+ *                         type: string
+ *                       Prescription:
+ *                         type: string
+ *                       Id_Appointment:
+ *                         type: string
  *       400:
  *         description: Error al obtener recetas
  */
-router.get('/prescriptions', prescriptionController.getPrescription);
+router.get('/prescriptions', [
+    query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
+    query('limit').optional().isInt({ min: 1 }).withMessage('Limit must be a positive integer'),
+], validate, prescriptionController.getPrescription);
 
 /**
  * @swagger
@@ -70,7 +107,9 @@ router.get('/prescriptions', prescriptionController.getPrescription);
  *       400:
  *         description: Error al obtener receta
  */
-router.get('/prescriptions/:id', prescriptionController.getprescriptionById);
+router.get('/prescriptions/:id', [
+    param('id').isMongoId().withMessage('Invalid prescription ID'),
+], validate, prescriptionController.getprescriptionById);
 
 /**
  * @swagger
@@ -104,6 +143,7 @@ router.get('/prescriptions/:id', prescriptionController.getprescriptionById);
  *                 type: string
  *               Id_Appointment:
  *                 type: string
+ *     responses:
  *       200:
  *         description: Receta actualizada
  *       404:
@@ -111,7 +151,15 @@ router.get('/prescriptions/:id', prescriptionController.getprescriptionById);
  *       400:
  *         description: Error al actualizar receta
  */
-router.put('/prescriptions/:id', prescriptionController.updatePrescription);
+router.put('/prescriptions/:id', [
+    param('id').isMongoId().withMessage('Invalid prescription ID'),
+    body('Date_Issue').optional().isISO8601().withMessage('Date_Issue must be a valid date'),
+    body('Patient').optional().notEmpty().withMessage('Patient is required'),
+    body('Age').optional().isInt({ min: 0 }).withMessage('Age must be a positive integer'),
+    body('Medicine').optional().notEmpty().withMessage('Medicine is required'),
+    body('Prescription').optional().notEmpty().withMessage('Prescription is required'),
+    body('Id_Appointment').optional().isMongoId().withMessage('Id_Appointment must be a valid Mongo ID'),
+], validate, prescriptionController.updatePrescription);
 
 /**
  * @swagger
@@ -133,6 +181,8 @@ router.put('/prescriptions/:id', prescriptionController.updatePrescription);
  *       400:
  *         description: Error al eliminar receta
  */
-router.delete('/prescriptions/:id', prescriptionController.deletePrescription);
+router.delete('/prescriptions/:id', [
+    param('id').isMongoId().withMessage('Invalid prescriptions ID'),
+], validate, prescriptionController.deletePrescription);
 
 module.exports = router;

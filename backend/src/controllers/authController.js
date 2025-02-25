@@ -17,11 +17,48 @@ const checkUserExists = async (email) => User.findOne({ email });
 // Function to hash password
 const hashPassword = async (password) => bcrypt.hash(password, 10);
 
-
+/**
+ * @swagger
+ * /auth/register:
+ *   post:
+ *     summary: Register a new user
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userName
+ *               - userDisplayName
+ *               - email
+ *               - password
+ *               - role
+ *             properties:
+ *               userName:
+ *                 type: string
+ *               userDisplayName:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               role:
+ *                 type: string
+ *                 enum: ['Admin', 'Sales', 'Support', 'Manager', 'User']
+ *     responses:
+ *       201:
+ *         description: User registered successfully
+ *       400:
+ *         description: User already exists
+ *       500:
+ *         description: Some server error
+ */
 exports.register = async (req, res) => {
   try {
     const {
-      userName, email, password, 
+      userName, userDisplayName, email, password, role,
     } = req.body;
 
     // Check if user already exists
@@ -36,8 +73,10 @@ exports.register = async (req, res) => {
     // Create a new user
     const newUser = new User({
       userName,
+      userDisplayName,
       email,
       password: hashedPassword,
+      role,
     });
 
     await newUser.save();
