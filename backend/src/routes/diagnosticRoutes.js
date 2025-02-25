@@ -54,7 +54,7 @@ router.post('/diagnostics', [
  * @swagger
  * /diagnostics:
  *   get:
- *     summary: Obtiene todos los diagnósticos
+ *     summary: Obtiene todos los diagnósticos
  *     tags: [Diagnosticos]
  *     parameters:
  *       - in: query
@@ -62,16 +62,16 @@ router.post('/diagnostics', [
  *         schema:
  *           type: integer
  *           default: 1
- *         description: Número de página
+ *         description: Número de página
  *       - in: query
  *         name: limite
  *         schema:
  *           type: integer
  *           default: 10
- *         description: Cantidad de elementos por página
+ *         description: Cantidad de elementos por página
  *     responses:
  *       200:
- *         description: Lista de diagnósticos
+ *         description: Lista de diagnósticos
  *         content:
  *           application/json:
  *             schema:
@@ -86,10 +86,30 @@ router.post('/diagnostics', [
  *                 diagnostics:
  *                   type: array
  *                   items:
- *                     $ref: '#/components/schemas/Cita'
+ *                     type: object
+ *                     properties:
+ *                       Id_Patient:
+ *                         type: string
+ *                       id_Doctor:
+ *                         type: string
+ *                       Id_Prescription:
+ *                         type: string
+ *                       Id_Appointment:
+ *                         type: string
+ *                       date:
+ *                         type: string
+ *                         format: date
+ *                       symptoms:
+ *                         type: string
+ *                       remarks:
+ *                         type: string
+ *                       diagnostic:
+ *                         type: string
+ *                       treatment:
+ *                         type: string
  *       400:
- *         description: Error al obtener diagnosticos
- */
+ *         description: Error al obtener diagnósticos
+ */
 
 router.get('/diagnostics', [
   query('pagina').optional().isInt({ min: 1 }).withMessage('La página debe ser un número entero positivo'),

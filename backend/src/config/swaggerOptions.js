@@ -4,9 +4,9 @@ const options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'CRM API',
+      title: 'Dental API',
       version: '1.0.0',
-      description: 'API documentation for the CRM application',
+      description: 'API documentation for the Dental application',
     },
     servers: [
       {

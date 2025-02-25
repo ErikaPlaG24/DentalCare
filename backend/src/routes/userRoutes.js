@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
 const validate = require('../middlewares/validation');
-const authController = require('../controllers/authController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const { body, param, query } = require('express-validator');
 
@@ -35,7 +34,7 @@ router.post('/users', [
   body('userName').notEmpty().withMessage('User name is required'),
   body('email').isEmail().withMessage('Invalid email'),
   body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
-], validate, userController.createUser);
+], validate, authMiddleware, userController.createUser);
 
 /**
  * @swagger
@@ -56,6 +55,8 @@ router.post('/users', [
  *           type: integer
  *           default: 10
  *         description: Número de elementos por página
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Lista de usuarios
@@ -92,11 +93,13 @@ router.post('/users', [
  *                         enum: ['Admin', 'Doctor', 'Patient', 'Assistent']
  *                       status:
  *                         type: string
+ *       400:
+ *         description: Error al obtener actividades
  */
 router.get('/users', [
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
   query('limit').optional().isInt({ min: 1 }).withMessage('Limit must be a positive integer'),
-], validate, userController.getUsers);
+], validate, authMiddleware, userController.getUsers);
 
 /**
  * @swagger
@@ -126,6 +129,8 @@ router.get('/users', [
  *               role:
  *                 type: string
  *                 enum: ['Admin', 'Doctor', 'Patient', 'Assistent']
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Usuario actualizado
@@ -153,6 +158,8 @@ router.put('/users/:id', [
  *         required: true
  *         schema:
  *           type: string
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Usuario eliminado
@@ -177,6 +184,8 @@ router.delete('/users/:id', [
  *         required: true
  *         schema:
  *           type: string
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Usuario encontrado
@@ -187,6 +196,6 @@ router.delete('/users/:id', [
  */
 router.get('/users/:id', [
   param('id').isMongoId().withMessage('Invalid user ID'),
-], validate, userController.getUserById);
+], validate, authMiddleware, userController.getUserById);
 
 module.exports = router;
