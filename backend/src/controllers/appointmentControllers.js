@@ -2,10 +2,28 @@ const Appointment = require('../models/appointment');
 
 exports.getAppointments = async (req, res) => {
   try {
+<<<<<<< HEAD
     const appointments = await Appointment.find();
     res.status(200).send(appointments);
   } catch (error) {
     res.status(500).send({ message: 'Error al obtener las citas', error: error.message });
+=======
+    const { page = 1, limit = 10 } = req.query;
+    const appointments = await Appointment.find()
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit, 10));
+
+    const totalAppointments = await Appointment.countDocuments();
+
+    res.status(200).json({
+      total: totalAppointments,
+      page: parseInt(page, 10),
+      limit: parseInt(limit, 10),
+      data: appointments,
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al obtener citas', error });
+>>>>>>> develop
   }
 };
 
