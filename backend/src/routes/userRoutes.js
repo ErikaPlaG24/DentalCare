@@ -5,6 +5,7 @@ const validate = require('../middlewares/validation');
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const { body, param, query } = require('express-validator');
+
 /**
  * @swagger
  * /users:
@@ -18,15 +19,12 @@ const { body, param, query } = require('express-validator');
  *           schema:
  *             type: object
  *             properties:
- *               
  *               userName:
  *                 type: string
- *               
  *               email:
  *                 type: string
  *               password:
  *                 type: string
- *               
  *     responses:
  *       201:
  *         description: Usuario creado
@@ -34,55 +32,71 @@ const { body, param, query } = require('express-validator');
  *         description: Error al crear usuario
  */
 router.post('/users', [
-    body('userName').notEmpty().withMessage('User name is required'),
-    body('email').isEmail().withMessage('Invalid email'),
-    body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
-  ], validate, userController.createUser);
-  
+  body('userName').notEmpty().withMessage('User name is required'),
+  body('email').isEmail().withMessage('Invalid email'),
+  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
+], validate, userController.createUser);
 
-  /**
-  * @swagger
-  * /users:
-  *   get:
-  *     summary: Get all users
-  *     tags: [Usuarios]
-  *     parameters:
-  *       - in: query
-  *         name: page
-  *         schema:
-  *           type: integer
-  *           default: 1
-  *         description: Page number
-  *       - in: query
-  *         name: limit
-  *         schema:
-  *           type: integer
-  *           default: 10
-  *         description: Number of items per page
-  *     responses:
-  *       200:
-  *         description: The list of users
-  *         content:
-  *           application/json:
-  *             schema:
-  *               type: object
-  *               properties:
-  *                 total:
-  *                   type: integer
-  *                 page:
-  *                   type: integer
-  *                 limit:
-  *                   type: integer
-  *                 users:
-  *                   type: array
-  *                   items:
-  *                     $ref: '#/userSchema'
-  */
+/**
+ * @swagger
+ * /users:
+ *   get:
+ *     summary: Obtiene todos los usuarios
+ *     tags: [Usuarios]
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Número de página
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Número de elementos por página
+ *     responses:
+ *       200:
+ *         description: Lista de usuarios
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 total:
+ *                   type: integer
+ *                 page:
+ *                   type: integer
+ *                 limit:
+ *                   type: integer
+ *                 users:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       userName:
+ *                         type: string
+ *                       name:
+ *                         type: string
+ *                       lastname:
+ *                         type: string
+ *                       phone:
+ *                         type: string
+ *                       email:
+ *                         type: string
+ *                       age:
+ *                         type: string
+ *                       role:
+ *                         type: string
+ *                         enum: ['Admin', 'Doctor', 'Patient', 'Assistent']
+ *                       status:
+ *                         type: string
+ */
 router.get('/users', [
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
   query('limit').optional().isInt({ min: 1 }).withMessage('Limit must be a positive integer'),
 ], validate, userController.getUsers);
-
 
 /**
  * @swagger
@@ -103,17 +117,15 @@ router.get('/users', [
  *           schema:
  *             type: object
  *             properties:
- *              
  *               userName:
  *                 type: string
  *               email:
  *                 type: string
  *               password:
  *                 type: string
- *               
  *               role:
- *                  type: string,
- *                  enum: ['Admin', 'Doctor', 'Patient' , 'Assistent']
+ *                 type: string
+ *                 enum: ['Admin', 'Doctor', 'Patient', 'Assistent']
  *     responses:
  *       200:
  *         description: Usuario actualizado
@@ -123,11 +135,11 @@ router.get('/users', [
  *         description: Error al actualizar el Usuario
  */
 router.put('/users/:id', [
-    param('id').isMongoId().withMessage('Invalid user ID'),
-    body('userName').optional().notEmpty().withMessage('User name is required'),
-    body('email').optional().isEmail().withMessage('Invalid email'),
-    body('password').optional().isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
-  ], validate, authMiddleware, userController.updateUser);
+  param('id').isMongoId().withMessage('Invalid user ID'),
+  body('userName').optional().notEmpty().withMessage('User name is required'),
+  body('email').optional().isEmail().withMessage('Invalid email'),
+  body('password').optional().isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
+], validate, authMiddleware, userController.updateUser);
 
 /**
  * @swagger
@@ -150,8 +162,8 @@ router.put('/users/:id', [
  *         description: Error al eliminar Usuario
  */
 router.delete('/users/:id', [
-    param('id').isMongoId().withMessage('Invalid user ID'),
-  ], validate, authMiddleware, userController.deleteUser);
+  param('id').isMongoId().withMessage('Invalid user ID'),
+], validate, authMiddleware, userController.deleteUser);
 
 /**
  * @swagger
@@ -174,7 +186,7 @@ router.delete('/users/:id', [
  *         description: Error al obtener usuario
  */
 router.get('/users/:id', [
-    param('id').isMongoId().withMessage('Invalid user ID'),
-  ], validate, userController.getUserById);
+  param('id').isMongoId().withMessage('Invalid user ID'),
+], validate, userController.getUserById);
 
-module.exports = router;
+module.exports = router;
