@@ -70,7 +70,7 @@ exports.getAppointmentById = async (req, res) => {
 
 exports.getAppointmentsByUser = async (req, res) => {
   try {
-    const appointments = await Appointment.find({ Id_Usuario: req.params.id });
+    const appointments = await Appointment.find({ Id_Patient: req.params.id }).populate('Id_Doctor', 'name');
     if (appointments.length === 0) {
       return res.status(404).send({ message: 'No se encontraron citas para este usuario' });
     }
