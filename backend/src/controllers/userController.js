@@ -26,11 +26,7 @@ exports.getUsers = async (req, res, next) => {
       Users,
     });
   } catch (error) {
-<<<<<<< HEAD
-    res.status(500).send({ message: 'Error al obtener los usuarios', error: error.message });
-=======
-    next(error);
->>>>>>> develop
+
   }
 };
 

@@ -1,7 +1,9 @@
 const express = require('express');
-const { body, param } = require('express-validator');
+const { body, param, query} = require('express-validator');
 const router = express.Router();
 const activityController = require('../controllers/activityController');
+const validate = require('../middlewares/validation');
+const authMiddleware = require('../middlewares/authMiddleware');
 
 /**
  * @swagger
@@ -44,7 +46,7 @@ router.post('/activities', [
   body('deadline').optional().isISO8601().withMessage('Fecha límite invalida'),
   body('message').optional().isString().withMessage('El mensaje debe ser una cadena de texto'),
   body('status').notEmpty().withMessage('El estado es obligatorio').isIn(['pendiente', 'completado', 'atrasado']).withMessage('Estado inválido')
-], activityController.createActivity);
+],validate, authMiddleware, activityController.createActivity);
 
 /**
  * @swagger
@@ -52,6 +54,19 @@ router.post('/activities', [
  *   get:
  *     summary: Obtiene todas las actividades
  *     tags: [Actividades]
+ *     parameters:
+ *       - in: query
+ *         name: pagina
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Número de página
+ *       - in: query
+ *         name: limite
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Número de elementos por página
  *     responses:
  *       200:
  *         description: Lista de actividades
@@ -85,7 +100,10 @@ router.post('/activities', [
  *       400:
  *         description: Error al obtener actividades
  */
-router.get('/activities', activityController.getActivities);
+router.get('/activities', [
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
+  query('limit').optional().isInt({ min: 1 }).withMessage('Limit must be a positive integer'),
+], validate, authMiddleware, activityController.getActivities);
 
 /**
  * @swagger
@@ -109,7 +127,7 @@ router.get('/activities', activityController.getActivities);
  */
 router.get('/activities/:id', [
   param('id').isMongoId().withMessage('ID inválido')
-], activityController.getActivityById);
+],validate, authMiddleware, activityController.getActivityById);
 
 /**
  * @swagger
@@ -161,7 +179,7 @@ router.put('/activities/:id', [
   body('deadline').optional().isISO8601().withMessage('Fecha limite invalida'),
   body('message').optional().isString().withMessage('El mensaje debe ser una cadena de texto'),
   body('status').optional().notEmpty().withMessage('El estado es obligatorio').isIn(['pendiente', 'completado', 'atrasado']).withMessage('Estado inválido')
-], activityController.updateActivity);
+],validate, authMiddleware, activityController.updateActivity);
 
 /**
  * @swagger
@@ -185,7 +203,7 @@ router.put('/activities/:id', [
  */
 router.delete('/activities/:id', [
   param('id').isMongoId().withMessage('ID inválido')
-], activityController.deleteActivity);
+],validate, authMiddleware,activityController.deleteActivity);
 
 /**
  * @swagger
@@ -209,7 +227,7 @@ router.delete('/activities/:id', [
  */
 router.get('/activities/user/:id', [
   param('id').isMongoId().withMessage('ID inválido')
-], activityController.getActivitiesPerUser);
+],validate, authMiddleware, activityController.getActivitiesPerUser);
 
 module.exports = router;
 

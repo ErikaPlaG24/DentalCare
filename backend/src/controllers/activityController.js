@@ -1,11 +1,23 @@
 const Activity = require('../models/activity');
 
-exports.getActivities = async (req, res) => {
+exports.getActivities = async (req, res, next) => {
   try {
-    const activities = await Activity.find();
-    res.status(200).send(activities);
+    const { page = 1, limit = 10 } = req.query;
+
+    const activities = await Activity.find()
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit, 10));
+
+    const totalActivities = await Activity.countDocuments();
+
+    res.status(200).json({
+      total: totalActivities,
+      page: parseInt(page, 10),
+      limit: parseInt(limit, 10),
+      activities,
+    });
   } catch (error) {
-    res.status(500).json({ message: 'Error al obtener las actividades', error: error.message });
+    next(error);
   }
 };
 

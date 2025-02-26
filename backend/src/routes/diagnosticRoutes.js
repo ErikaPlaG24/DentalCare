@@ -3,6 +3,7 @@ const { body, param, query } = require('express-validator');
 const router = express.Router();
 const diagnosticController = require('../controllers/diagnosticController');
 const validate = require('../middlewares/validation');
+const authMiddleware = require('../middlewares/authMiddleware');
 
 /**
  * @swagger
@@ -48,7 +49,7 @@ router.post('/diagnostics', [
   body('remarks').isString().withMessage('Remark are required'),
   body('diagnostic').isString().withMessage('Diagnostic are required'),
   body('treatment').isString().withMessage('Treatment are required'),
-], validate, diagnosticController.createDiagnostic);
+], validate, authMiddleware, diagnosticController.createDiagnostic);
 
 /**
  * @swagger
@@ -81,7 +82,7 @@ router.post('/diagnostics', [
  *                   type: integer
  *                 pagina:
  *                   type: integer
-*                 limite:
+ *                 limite:
  *                   type: integer
  *                 diagnostics:
  *                   type: array
@@ -115,7 +116,7 @@ router.post('/diagnostics', [
 router.get('/diagnostics', [
   query('pagina').optional().isInt({ min: 1 }).withMessage('La página debe ser un número entero positivo'),
   query('limite').optional().isInt({ min: 1 }).withMessage('El límite debe ser un número entero positivo'),
-], validate, diagnosticController.getDiagnostics);
+], validate, authMiddleware, diagnosticController.getDiagnostics);
 
 /**
  * @swagger
@@ -170,7 +171,7 @@ router.put('/diagnostics/:id', [
   body('remarks').isString().withMessage('Remark are required'),
   body('diagnostic').isString().withMessage('Diagnostic are required'),
   body('treatment').isString().withMessage('Treatment are required'),
-], validate, diagnosticController.updateDiagnostic);
+], validate, authMiddleware, diagnosticController.updateDiagnostic);
 
 /**
  * @swagger
@@ -194,7 +195,7 @@ router.put('/diagnostics/:id', [
  */
 router.delete('/diagnostics/:id', [
   param('id').isMongoId().withMessage('Invalid diagnostic ID'),
-], validate, diagnosticController.deleteDiagnostic);
+], validate, authMiddleware, diagnosticController.deleteDiagnostic);
 
 /**
  * @swagger
@@ -218,6 +219,6 @@ router.delete('/diagnostics/:id', [
  */
 router.get('/diagnostics/:id', [
   param('id').isMongoId().withMessage('Invalid diagnostic ID'),
-], validate, diagnosticController.getDiagnosticById);
+], validate, authMiddleware, diagnosticController.getDiagnosticById);
 
 module.exports = router;

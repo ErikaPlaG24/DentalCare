@@ -10,6 +10,11 @@ const prescriptionSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    Id_Patient: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        
+    },
     Age: {
         type: Number,
         required: true,

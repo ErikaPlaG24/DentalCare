@@ -17,44 +17,7 @@ const checkUserExists = async (email) => User.findOne({ email });
 // Function to hash password
 const hashPassword = async (password) => bcrypt.hash(password, 10);
 
-/**
- * @swagger
- * /auth/register:
- *   post:
- *     summary: Register a new user
- *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - userName
- *               - userDisplayName
- *               - email
- *               - password
- *               - role
- *             properties:
- *               userName:
- *                 type: string
- *               userDisplayName:
- *                 type: string
- *               email:
- *                 type: string
- *               password:
- *                 type: string
- *               role:
- *                 type: string
- *                 enum: ['Admin', 'Sales', 'Support', 'Manager', 'User']
- *     responses:
- *       201:
- *         description: User registered successfully
- *       400:
- *         description: User already exists
- *       500:
- *         description: Some server error
- */
+
 exports.register = async (req, res) => {
   try {
     const {
@@ -87,41 +50,7 @@ exports.register = async (req, res) => {
   }
 };
 
-/**
- * @swagger
- * /auth/login:
- *   post:
- *     summary: Login a user
- *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - email
- *               - password
- *             properties:
- *               email:
- *                 type: string
- *               password:
- *                 type: string
- *     responses:
- *       200:
- *         description: User logged in successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 token:
- *                   type: string
- *       400:
- *         description: Invalid credentials
- *       500:
- *         description: Some server error
- */
+
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;

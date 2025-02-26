@@ -1,13 +1,5 @@
 const Prescription = require('../models/prescription');
 
-<<<<<<< HEAD:backend/src/controllers/prescriptionControllers.js
-exports.getPrescriptions = async (req, res) => {
-  try {
-    const prescriptions = await Prescription.find();
-    res.status(200).send(prescriptions);
-  } catch (error) {
-    res.status(500).send({ message: 'Error al obtener las recetas', error: error.message });
-=======
 exports.getPrescription = async (req, res, next) => {
   try {
       const { page = 1, limit = 10 } = req.query;
@@ -26,7 +18,7 @@ exports.getPrescription = async (req, res, next) => {
       });
   } catch (error) {
       next(error);
->>>>>>> develop:backend/src/controllers/prescriptionController.js
+
   }
 };
 
@@ -65,7 +57,7 @@ exports.deletePrescription = async (req, res) => {
 
 exports.getPrescriptionsByUser = async (req, res) => {
   try {
-    const prescriptions = await Prescription.find({ Id_User: req.params.id });
+    const prescriptions = await Prescription.find({ Id_Patient: req.params.id });
     if (prescriptions.length === 0) {
       return res.status(404).send({ message: 'El usuario no registra recetas, aun jeje' });
     }
