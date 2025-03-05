@@ -50,8 +50,8 @@ const Activity = require('../models/activity');
  *                         type: string
  *                         enum: ['pendiente', 'completado', 'atrasado']
  *       400:
- *         description: Error al obtener actividades
- */
+ *         description: Error al obtener actividades
+ */
 exports.getActivities = async (req, res, next) => {
   try {
     const { page = 1, limit = 10 } = req.query;
@@ -220,7 +220,6 @@ exports.deleteActivity = async (req, res) => {
     res.status(400).json({ message: 'Error al eliminar la actividad', error: error.message });
   }
 };
-
 
 /**
  * @swagger
