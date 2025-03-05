@@ -10,10 +10,11 @@ const mongoose = require('mongoose');
  *         - id_user
  *         - name
  *         - create_date
- *	       - deadline
- *         - message
  *         - status
  *       properties:
+ *         id:
+ *           type: string
+ *           description: The auto-generated ID of the activity
  *         id_user:
  *           type: string
  *           description: The auto-generated id user
@@ -34,6 +35,7 @@ const mongoose = require('mongoose');
  *           enum: ['pendiente', 'completado', 'atrasado']
  *           description: The current status of the activity
  *       example:
+ *         id: 60d0fe4f5311236168a109cc
  *         id_user: 60d0fe4f5311236168a109cb
  *         name: "Complete project report"
  *         create_date: "2025-03-03T10:00:00Z"
@@ -41,7 +43,6 @@ const mongoose = require('mongoose');
  *         message: "Ensure the report is reviewed before submission"
  *         status: "pendiente"
  */
-
 
 const ActivitySchema = new mongoose.Schema({
   id_user: {
