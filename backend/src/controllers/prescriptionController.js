@@ -1,3 +1,4 @@
+const { default: next } = require('next');
 const Prescription = require('../models/prescription');
 
 exports.getPrescription = async (req, res, next) => {
@@ -28,7 +29,7 @@ exports.createPrescription = async (req, res) => {
     await prescription.save();
     res.status(201).send(prescription);
   } catch (error) {
-    res.status(400).send({ message: 'Error al crear la receta', error: error.message });
+    next(error);
   }
 };
 exports.updatePrescription = async (req, res) => {
@@ -39,7 +40,7 @@ exports.updatePrescription = async (req, res) => {
     }
     res.status(200).send(prescription);
   } catch (error) {
-    res.status(400).send({ message: 'Error al actualizar la receta', error: error.message });
+    next(error);
   }
 };
 
@@ -51,7 +52,7 @@ exports.deletePrescription = async (req, res) => {
     }
     res.status(204).send();
   } catch (error) {
-    res.status(400).send({ message: 'Error al eliminar la receta', error: error.message });
+    next(error);
   }
 };
 
@@ -63,7 +64,7 @@ exports.getPrescriptionsByUser = async (req, res) => {
     }
     res.status(200).send(prescriptions);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener recetas del usuario', error: error.message });
+    next(error);
   }
 };
 
@@ -75,6 +76,6 @@ exports.getPrescriptionById = async (req, res) => {
     }
     res.status(200).send(prescription);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener la receta', error: error.message });
+    next(error);
   }
 };

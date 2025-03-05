@@ -1,3 +1,4 @@
+const { default: next } = require('next');
 const Appointment = require('../models/appointment');
 
 exports.getAppointments = async (req, res) => {
@@ -17,7 +18,7 @@ exports.getAppointments = async (req, res) => {
       data: appointments,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Error al obtener citas', error });
+    next(error);
 
   }
 };
@@ -28,7 +29,7 @@ exports.createAppointment = async (req, res) => {
     await appointment.save();
     res.status(201).send(appointment);
   } catch (error) {
-    res.status(400).send({ message: 'Error al crear la cita', error: error.message });
+    next(error);
   }
 };
 
@@ -40,7 +41,7 @@ exports.updateAppointment = async (req, res) => {
     }
     res.status(200).send(appointment);
   } catch (error) {
-    res.status(400).send({ message: 'Error al actualizar la cita', error: error.message });
+    next(error);
   }
 };
 
@@ -52,7 +53,7 @@ exports.deleteAppointment = async (req, res) => {
     }
     res.status(204).send();
   } catch (error) {
-    res.status(400).send({ message: 'Error al eliminar la cita', error: error.message });
+    next(error);
   }
 };
 
@@ -64,18 +65,31 @@ exports.getAppointmentById = async (req, res) => {
     }
     res.status(200).send(appointment);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener la cita', error: error.message });
+    next(error);
   }
 };
 
-exports.getAppointmentsByUser = async (req, res) => {
+exports.getAppointmentsByDoctor = async (req, res) => {
   try {
-    const appointments = await Appointment.find({ Id_Patient: req.params.id }).populate('Id_Doctor', 'name');
+    const appointments = await Appointment.find({ Id_Doctor: req.params.id }).populate('Id_Patient', 'name');
     if (appointments.length === 0) {
-      return res.status(404).send({ message: 'No se encontraron citas para este usuario' });
+      return res.status(404).send({ message: 'No se encontraron citas para este doctor' });
     }
     res.status(200).send(appointments);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener citas del usuario', error: error.message });
+    res.status(500).send({ message: 'Error al obtener citas del doctor', error: error.message });
   }
 };
+
+exports.getAppointmentsByPatient = async (req, res) => {
+  try {
+    const appointments = await Appointment.find({ Id_Patient: req.params.id }).populate('Id_Doctor', 'name');
+    if (appointments.length === 0) {
+      return res.status(404).send({ message: 'No se encontraron citas para este paciente' });
+    }
+    res.status(200).send(appointments);
+  } catch (error) {
+    res.status(500).send({ message: 'Error al obtener citas del paciente', error: error.message });
+  }
+};
+

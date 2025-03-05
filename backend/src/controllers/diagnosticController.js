@@ -1,3 +1,4 @@
+const { default: next } = require('next');
 const Diagnostic = require('../models/diagnostic');
 
 exports.createDiagnostic = async (req, res) => {
@@ -6,7 +7,7 @@ exports.createDiagnostic = async (req, res) => {
     await diagnostic.save();
     res.status(201).send(diagnostic);
   } catch (error) {
-    res.status(400).send(error);
+    next(error);
   }
 };
 
@@ -53,7 +54,7 @@ exports.updateDiagnostic = async (req, res) => {
       }
       res.status(200).send(diagnostic);
     } catch (error) {
-      res.status(500).send(error);
+      next(error);
     }
   };
   
@@ -65,7 +66,7 @@ exports.updateDiagnostic = async (req, res) => {
       }
       res.status(200).send();
     } catch (error) {
-      res.status(404).send(error);
+      next(error);
     }
   };
 
@@ -78,7 +79,7 @@ exports.getDiagnosticById = async (req, res) => {
     }
     res.status(200).send(diagnostics);
   } catch (error) {
-    res.status(500).send(error);
+    next(error);
   }
 };
 
