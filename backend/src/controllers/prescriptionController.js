@@ -1,6 +1,58 @@
 const { default: next } = require('next');
 const Prescription = require('../models/prescription');
 
+/**
+ * @swagger
+ * /prescriptions:
+ *   get:
+ *     summary: Obtiene todas las recetas médicas
+ *     tags: [Prescripciones]
+ *     parameters:
+ *       - in: query
+ *         name: pagina
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Número de página
+ *       - in: query
+ *         name: limite
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Cantidad de elementos por página
+ * 
+ *     responses:
+ *       200:
+ *         description: Lista de recetas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 total:
+ *                   type: integer
+ *                 prescriptions:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       Date_Issue:
+ *                         type: string
+ *                         format: date
+ *                       Patient:
+ *                         type: string
+ *                       Age:
+ *                         type: number
+ *                       Medicine:
+ *                         type: string
+ *                       Prescription:
+ *                         type: string
+ *                       Id_Appointment:
+ *                         type: string
+ *       400:
+ *         description: Error al obtener recetas
+ */
+
 exports.getPrescription = async (req, res, next) => {
   try {
       const { page = 1, limit = 10 } = req.query;
@@ -23,6 +75,41 @@ exports.getPrescription = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /prescriptions:
+ *   post:
+ *     summary: Crea una nueva prescripción
+ *     tags: [Prescripciones]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               Date_Issue:
+ *                 type: string
+ *                 format: date
+ *               Patient:
+ *                 type: string
+ *               Id_Patient:
+ *                 type: string
+ *               Age:
+ *                 type: number
+ *               Medicine:
+ *                 type: string
+ *               Prescription:
+ *                 type: string
+ *               Id_Appointment:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Prescripción creada
+ *       400:
+ *         description: Error al crear prescripción
+ */
+
 exports.createPrescription = async (req, res) => {
   try {
     const prescription = new Prescription(req.body);
@@ -32,6 +119,47 @@ exports.createPrescription = async (req, res) => {
     next(error);
   }
 };
+
+/**
+ * @swagger
+ * /prescriptions/{id}:
+ *   put:
+ *     summary: Actualiza una prescripción por ID
+ *     tags: [Prescripciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               Date_Issue:
+ *                 type: string
+ *                 format: date
+ *               Patient:
+ *                 type: string
+ *               Age:
+ *                 type: number
+ *               Medicine:
+ *                 type: string
+ *               Prescription:
+ *                 type: string
+ *               Id_Appointment:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Receta actualizada
+ *       404:
+ *         description: Receta no encontrada
+ *       400:
+ *         description: Error al actualizar receta
+ */
 exports.updatePrescription = async (req, res) => {
   try {
     const prescription = await Prescription.findByIdAndUpdate(req.params.id, req.body, { new: true });
@@ -43,6 +171,27 @@ exports.updatePrescription = async (req, res) => {
     next(error);
   }
 };
+
+/**
+ * @swagger
+ * /prescriptions/{id}:
+ *   delete:
+ *     summary: Elimina una receta por ID
+ *     tags: [Prescripciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Receta eliminada
+ *       404:
+ *         description: Receta no encontrada
+ *       400:
+ *         description: Error al eliminar receta
+ */
 
 exports.deletePrescription = async (req, res) => {
   try {
@@ -56,6 +205,48 @@ exports.deletePrescription = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * /prescriptions/user/{id}:
+ *   get:
+ *     summary: Obtiene todas las recetas de un usuario por ID
+ *     tags: [Prescripciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: ID del usuario
+ *     responses:
+ *       200:
+ *         description: Lista de recetas del usuario
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   Date_Issue:
+ *                     type: string
+ *                     format: date
+ *                   Patient:
+ *                     type: string
+ *                   Age:
+ *                     type: number
+ *                   Medicine:
+ *                     type: string
+ *                   Prescription:
+ *                     type: string
+ *                   Id_Appointment:
+ *                     type: string
+ *       404:
+ *         description: No se encontraron recetas para este usuario
+ *       500:
+ *         description: Error al obtener recetas del usuario
+ */
 exports.getPrescriptionsByUser = async (req, res) => {
   try {
     const prescriptions = await Prescription.find({ Id_Patient: req.params.id });
@@ -67,6 +258,27 @@ exports.getPrescriptionsByUser = async (req, res) => {
     next(error);
   }
 };
+
+/**
+ * @swagger
+ * /prescriptions/{id}:
+ *   get:
+ *     summary: Obtiene una receta por ID
+ *     tags: [Prescripciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Receta encontrada
+ *       404:
+ *         description: Receta no encontrada
+ *       400:
+ *         description: Error al obtener receta
+ */
 
 exports.getPrescriptionById = async (req, res) => {
   try {
