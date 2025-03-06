@@ -40,51 +40,11 @@ router.delete('/appointments/:id', [
 ], validate, authMiddleware, appointmentController.deleteAppointment);
 
 
-router.get('/appointments/user/:id', [
+router.get('/appointments/doctor/:id', [
   param('id').isMongoId().withMessage('Invalid user ID'),
 ], validate, authMiddleware, appointmentController.getAppointmentsByDoctor);
 
-/**
- * @swagger
- * /appointments/patient/{id}:
- *   get:
- *     summary: Obtiene todas las citas de un usuario por ID
- *     tags: [Citas]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *         description: ID del usuario
- *     responses:
- *       200:
- *         description: Lista de citas del usuario
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 type: object
- *                 properties:
- *                   Id_Patient:
- *                     type: string
- *                   Id_Doctor:
- *                     type: string
- *                   Date_Appointment:
- *                     type: string
- *                     format: date-time
- *                   Appointment_status:
- *                     type: string
- *                     enum: ['pendiente', 'confirmada', 'cancelada', 'terminada']
- *                   Comments:
- *                     type: string
- *       404:
- *         description: No se encontraron citas para este usuario
- *       500:
- *         description: Error al obtener citas del usuario
- */
+
 router.get('/appointments/patient/:id', [
   param('id').isMongoId().withMessage('Invalid user ID'),
 ], validate, authMiddleware, appointmentController.getAppointmentsByPatient);
