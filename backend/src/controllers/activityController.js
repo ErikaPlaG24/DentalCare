@@ -1,3 +1,4 @@
+const { default: next } = require('next');
 const Activity = require('../models/activity');
 
 /**
@@ -127,7 +128,7 @@ exports.createActivity = async (req, res) => {
     await activity.save();
     res.status(201).send(activity);
   } catch (error) {
-    res.status(400).json({ message: 'Error al crear la actividad', error: error.message });
+    next(error);
   }
 };
 
@@ -183,7 +184,7 @@ exports.updateActivity = async (req, res) => {
 
     res.status(200).send(activity);
   } catch (error) {
-    res.status(400).json({ message: 'Error al actualizar la actividad', error: error.message });
+    next(error);
   }
 };
 
@@ -217,7 +218,7 @@ exports.deleteActivity = async (req, res) => {
 
     res.status(204).send();
   } catch (error) {
-    res.status(400).json({ message: 'Error al eliminar la actividad', error: error.message });
+    next(error);
   }
 };
 
@@ -251,7 +252,7 @@ exports.getActivitiesPerUser = async (req, res) => {
 
     res.status(200).send(activities);
   } catch (error) {
-    res.status(500).json({ message: 'Error al obtener actividades del usuario', error: error.message });
+    next(error);
   }
 };
 
@@ -283,6 +284,6 @@ exports.getActivityById = async (req, res) => {
     }
     res.status(200).send(activity);
   } catch (error) {
-    res.status(500).json({ message: 'Error al obtener la actividad', error: error.message });
+    next(error);
   }
 };

@@ -40,9 +40,13 @@ router.delete('/appointments/:id', [
 ], validate, authMiddleware, appointmentController.deleteAppointment);
 
 
-router.get('/appointments/user/:id', [
+router.get('/appointments/doctor/:id', [
   param('id').isMongoId().withMessage('Invalid user ID'),
-], validate, authMiddleware, appointmentController.getAppointmentsByUser);
+], validate, authMiddleware, appointmentController.getAppointmentsByDoctor);
 
+
+router.get('/appointments/patient/:id', [
+  param('id').isMongoId().withMessage('Invalid user ID'),
+], validate, authMiddleware, appointmentController.getAppointmentsByPatient);
 
 module.exports = router;

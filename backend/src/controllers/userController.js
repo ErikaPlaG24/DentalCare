@@ -1,3 +1,4 @@
+const { default: next } = require('next');
 const User = require('../models/user');
 
 
@@ -33,7 +34,7 @@ exports.createUser = async (req, res) => {
     await user.save();
     res.status(201).send(user);
   } catch (error) {
-    res.status(400).send({ message: 'Error al crear el usuario', error: error.message });
+    next  (error);
   }
 };
 
@@ -115,7 +116,7 @@ exports.getUsers = async (req, res, next) => {
       Users,
     });
   } catch (error) {
-
+    next(error);
   }
 };
 
@@ -150,7 +151,7 @@ exports.updateUser = async (req, res) => {
     }
     res.status(200).send(user);
   } catch (error) {
-    res.status(400).send({ message: 'Error al actualizar el usuario', error: error.message });
+    next(error);
   }
 };
 
@@ -185,7 +186,7 @@ exports.deleteUser = async (req, res) => {
     }
     res.status(204).send();
   } catch (error) {
-    res.status(400).send({ message: 'Error al eliminar el usuario', error: error.message });
+    next(error);
   }
 };
 
@@ -236,6 +237,6 @@ exports.getUserById = async (req, res) => {
     }
     res.status(200).send(user);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener el usuario', error: error.message });
+    next(error);
   }
 };

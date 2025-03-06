@@ -1,3 +1,4 @@
+const { default: next } = require('next');
 const Appointment = require('../models/appointment');
 
 /**
@@ -228,13 +229,13 @@ exports.getAppointmentById = async (req, res) => {
     }
     res.status(200).send(appointment);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener la cita', error: error.message });
+    next(error);
   }
 };
 
 /**
  * @swagger
- * /appointments/user/{id}:
+ * /appointments/doctor/{id}:
  *   get:
  *     summary: Obtiene todas las citas de un usuario por ID
  *     tags: [Citas]
@@ -273,14 +274,68 @@ exports.getAppointmentById = async (req, res) => {
  *       500:
  *         description: Error al obtener citas del usuario
  */
-exports.getAppointmentsByUser = async (req, res) => {
+exports.getAppointmentsByDoctor = async (req, res) => {
   try {
-    const appointments = await Appointment.find({ Id_Patient: req.params.id }).populate('Id_Doctor', 'name');
+    const appointments = await Appointment.find({ Id_Doctor: req.params.id }).populate('Id_Patient', 'name');
     if (appointments.length === 0) {
-      return res.status(404).send({ message: 'No se encontraron citas para este usuario' });
+      return res.status(404).send({ message: 'No se encontraron citas para este doctor' });
     }
     res.status(200).send(appointments);
   } catch (error) {
-    res.status(500).send({ message: 'Error al obtener citas del usuario', error: error.message });
+    res.status(500).send({ message: 'Error al obtener citas del doctor', error: error.message });
   }
 };
+
+/**
+ * @swagger
+ * /appointments/patient/{id}:
+ *   get:
+ *     summary: Obtiene todas las citas de un usuario por ID
+ *     tags: [Citas]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: ID del usuario
+ *     responses:
+ *       200:
+ *         description: Lista de citas del usuario
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   Id_Patient:
+ *                     type: string
+ *                   Id_Doctor:
+ *                     type: string
+ *                   Date_Appointment:
+ *                     type: string
+ *                     format: date-time
+ *                   Appointment_status:
+ *                     type: string
+ *                     enum: ['pendiente', 'confirmada', 'cancelada', 'terminada']
+ *                   Comments:
+ *                     type: string
+ *       404:
+ *         description: No se encontraron citas para este usuario
+ *       500:
+ *         description: Error al obtener citas del usuario
+ */
+exports.getAppointmentsByPatient = async (req, res) => {
+  try {
+    const appointments = await Appointment.find({ Id_Patient: req.params.id }).populate('Id_Doctor', 'name');
+    if (appointments.length === 0) {
+      return res.status(404).send({ message: 'No se encontraron citas para este paciente' });
+    }
+    res.status(200).send(appointments);
+  } catch (error) {
+    res.status(500).send({ message: 'Error al obtener citas del paciente', error: error.message });
+  }
+};
+
