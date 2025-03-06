@@ -5,31 +5,7 @@ const validate = require('../middlewares/validation');
 const authMiddleware = require('../middlewares/authMiddleware');
 const { body, param, query } = require('express-validator');
 
-/**
- * @swagger
- * /users:
- *   post:
- *     summary: Crea un nuevo usuario
- *     tags: [Usuarios]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               userName:
- *                 type: string
- *               email:
- *                 type: string
- *               password:
- *                 type: string
- *     responses:
- *       201:
- *         description: Usuario creado
- *       400:
- *         description: Error al crear usuario
- */
+
 router.post('/users', [
   body('userName').notEmpty().withMessage('User name is required'),
   body('email').isEmail().withMessage('Invalid email'),

@@ -1,5 +1,32 @@
 const User = require('../models/user');
 
+
+/**
+ * @swagger
+ * /users:
+ *   post:
+ *     summary: Crea un nuevo usuario
+ *     tags: [Usuarios]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               userName:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Usuario creado
+ *       400:
+ *         description: Error al crear usuario
+ */
+
 exports.createUser = async (req, res) => {
   try {
     const user = new User(req.body);
