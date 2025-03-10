@@ -13,7 +13,6 @@ const LoginPage = () => {
     try {
       const response = await axios.post('http://localhost:3000/api/auth/login', { email, password });
       localStorage.setItem('token', response.data.token);
-      //localStorage.setItem('refreshToken', response.data.refreshToken);
       router.push('/');
     } catch (error) {
       console.error('Login failed:', error);
@@ -57,4 +56,4 @@ const LoginPage = () => {
   );
 };
 
-export default LoginPage;
+export default LoginPage;
