@@ -9,9 +9,16 @@ const activityRoutes = require('./src/routes/activityRoutes');
 const appointmentRoutes = require('./src/routes/appointmentRoutes');
 const diagnosticRoutes = require('./src/routes/diagnosticRoutes');
 const authRoutes = require('./src/routes/authRoutes');
+const cors = require('cors');
 
 const app = express();
 const port = process.env.PORT || 3000;
+
+app.use(cors({
+  origin: process.env.PWA_URL,
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+  credentials: true,
+}));
 
 connectDB();
 
