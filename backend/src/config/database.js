@@ -10,9 +10,9 @@ const connectDB = async ()=> {
         });
         console.log('MongoDB connected');
     } catch (error) {
-        app.use((req, res, next) => databaseErrorHandler(error, req, res, next));
+        console.error(error.message);
         process.exit(1);
-      }
+    }
 
 }
 
