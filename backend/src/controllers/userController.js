@@ -1,4 +1,4 @@
-const { default: next } = require('next');
+//const { default: next } = require('next');
 const User = require('../models/user');
 
 

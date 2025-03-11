@@ -1,4 +1,4 @@
-const { default: next } = require('next');
+//const { default: next } = require('next');
 const Activity = require('../models/activity');
 
 /**
