@@ -1,4 +1,5 @@
 //const { default: next } = require('next');
+
 const Activity = require('../models/activity');
 
 /**
