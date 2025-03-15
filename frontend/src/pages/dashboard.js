@@ -1,20 +1,9 @@
 import React from 'react';
-import { Container, Typography, Box } from '@mui/material';
-import { authMiddleware } from '@/utils/auth';
+import Dashboard from '../components/dashboard/Dashboard';
+import { authMiddleware } from '../utils/authMiddleware';
 
-const DashboardPage = () => {
-  return (
-    <Container maxWidth="sm">
-      <Box sx={{ mt: 4 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Dashboard
-        </Typography>
-        <Typography variant="body1" gutterBottom>
-          This is the dashboard page.
-        </Typography>
-      </Box>
-    </Container>
-  );
+const DashboardPage = ({ handleError }) => {
+  return <Dashboard handleError={handleError} />;
 };
 
 export const getServerSideProps = authMiddleware(async (context) => {
