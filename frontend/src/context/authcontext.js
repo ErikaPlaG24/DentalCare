@@ -5,23 +5,27 @@ import jwt from 'jsonwebtoken';
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     const token = Cookies.get('token');
     if (token) {
-      const decodedToken = jwt.decode(token);
-      setUser({ id: decodedToken.id, role: decodedToken.role });
-      setIsAuthenticated(true);
+      const decoded = jwt.decode(token);
+      if (decoded && decoded.id) {
+        setUser(decoded);
+        setIsAuthenticated(true);
+      }
     }
   }, []);
 
   const login = (token) => {
-    Cookies.set('token', token);
+    Cookies.set('token', token, { expires: 7 });
     const decodedToken = jwt.decode(token);
-    setUser({ id: decodedToken.id, role: decodedToken.role });
-    setIsAuthenticated(true);
+    if (decodedToken && decodedToken.id) {
+      setUser(decodedToken);
+      setIsAuthenticated(true);
+    }
   };
 
   const logout = () => {

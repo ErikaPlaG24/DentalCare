@@ -3,7 +3,7 @@ import { IconButton, Menu, MenuItem } from '@mui/material';
 import { Person as PersonIcon } from '@mui/icons-material';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { AuthContext } from '../../context/AuthContext';
+import { AuthContext } from '../../context/authcontext';
 
 const ProfileMenu = () => {
   const [anchorEl, setAnchorEl] = useState(null);

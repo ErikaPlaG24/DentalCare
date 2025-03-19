@@ -2,7 +2,7 @@ import React, { useState, useContext } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box } from '@mui/material';
 import { login as loginUser } from '../../services/auth';
-import { AuthContext } from '../../context/AuthContext';
+import { AuthContext } from '../../context/authcontext';
 
 const LoginForm = () => {
   const [email, setEmail] = useState('');

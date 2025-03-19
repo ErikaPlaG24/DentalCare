@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, Alert } from '@mui/material';
 import { getUserById, updateUser } from '../../services/users';
 import Loading from '../../components/common/Loading';
-import { GlobalContext } from '../../context/GlobalContext';
+import { GlobalContext } from '../../context/globalcontext';
 
 const EditProfile = ({ userId }) => {
   const router = useRouter();

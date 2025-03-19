@@ -17,10 +17,10 @@ const ProfilePage = () => {
   );
 };
 
-export const getServerSideProps = authMiddleware(async (context) => {
+/*export const getServerSideProps = authMiddleware(async (context) => {
   return {
     props: {},
   };
 });
-
+*/
 export default ProfilePage;
