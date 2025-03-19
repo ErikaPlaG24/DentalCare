@@ -5,7 +5,7 @@ const Footer = () => {
   return (
     <Box component="footer" sx={{ p: 2, bgcolor: 'background.paper' }}>
       <Typography variant="body2" color="textSecondary" align="center">
-        &copy; {new Date().getFullYear()} Dental-Care CRM PWA
+        &copy; {new Date().getFullYear()} Dental-Care 
       </Typography>
     </Box>
   );

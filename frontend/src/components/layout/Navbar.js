@@ -3,10 +3,11 @@ import { AppBar, Toolbar, Typography } from '@mui/material';
 
 const NavBar = () => {
   return (
+    
     <AppBar position='static'>
       <Toolbar>
         <Typography variant='h2'>
-          Impulsa CRM App
+        🦷DentalCare
         </Typography>
       </Toolbar>
     </AppBar>

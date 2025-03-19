@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import NavBar from './Navbar';
 import Footer from './Footer';
+
 import { Container, Typography, Box } from '@mui/material';
 
 const Layout = ({ children }) => {
@@ -14,6 +15,7 @@ const Layout = ({ children }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <NavBar />
+    
       <Container component="main" sx={{ flexGrow: 1 }}>
         {error && (
           <Box sx={{ mb: 2 }}>

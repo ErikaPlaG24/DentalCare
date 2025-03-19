@@ -106,7 +106,16 @@ const HomePage = () => {
           color="success"
           startIcon={<WhatsAppIcon />}
           sx={{ position: 'fixed', bottom: 16, right: 16 }}
-          href="https://wa.me/1234567890"
+          href="https://wa.me/4492091624"
+        >
+          Contáctanos por WhatsApp
+        </Button>
+        <Button
+          variant="contained"
+          color="success"
+          startIcon={<WhatsAppIcon />}
+          sx={{ position: 'fixed', bottom: 16, right: 16 }}
+          href="https://wa.me/4492091624"
         >
           Contáctanos por WhatsApp
         </Button>
