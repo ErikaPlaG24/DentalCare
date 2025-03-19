@@ -12,24 +12,16 @@ export const AuthProvider = ({ children }) => {
     const token = Cookies.get('token');
     if (token) {
       const decodedToken = jwt.decode(token);
-      if (decodedToken && decodedToken.id) {
-        setUser({ id: decodedToken.id, role: decodedToken.role });
-        setIsAuthenticated(true);
-      } else {
-        console.error('Invalid token');
-      }
+      setUser({ id: decodedToken.userId, role: decodedToken.role });
+      setIsAuthenticated(true);
     }
   }, []);
 
   const login = (token) => {
     Cookies.set('token', token);
     const decodedToken = jwt.decode(token);
-    if (decodedToken && decodedToken.id) {
-      setUser({ id: decodedToken.id, role: decodedToken.role });
-      setIsAuthenticated(true);
-    } else {
-      console.error('Invalid token');
-    }
+    setUser({ id: decodedToken.userId, role: decodedToken.role });
+    setIsAuthenticated(true);
   };
 
   const logout = () => {
