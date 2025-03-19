@@ -21,7 +21,7 @@ export const createUser = async (userData) => {
 
   export const getAppointmentById = async (appointmentId) => {
     try {
-      const response = await api.get(/appointments/${appointmentId});
+      const response = await api.get(`/appointments/${appointmentId}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -30,7 +30,7 @@ export const createUser = async (userData) => {
 
   export const deleteAppointment = async (appointmentId) => {
     try {
-      await api.delete(/appointments/${appointmentId});
+      await api.delete(`/appointments/${appointmentId}`);
     } catch (error) {
       throw error;
     }
@@ -38,7 +38,7 @@ export const createUser = async (userData) => {
   
   export const getAppointmentsByDoctor = async (doctorId) => {
     try {
-      const response = await api.get(/appointments/${doctortId});
+      const response = await api.get(`/appointments/${doctorId}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -47,7 +47,7 @@ export const createUser = async (userData) => {
 
   export const getAppointmentsByPatient = async (patientId) => {
     try {
-      const response = await api.get(/appointments/${patientId});
+      const response = await api.get(`/appointments/${patientId}`);
       return response.data;
     } catch (error) {
       throw error;

@@ -18,19 +18,9 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
-    if (error.response.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-      const refreshToken = document.cookie.split('; ').find(row => row.startsWith('refreshToken='));
-      if (refreshToken) {
-        const response = await api.post('/auth/refresh-token', { token: refreshToken.split('=')[1] });
-        document.cookie = `token=${response.data.token}; path=/`;
-        originalRequest.headers.Authorization = `Bearer ${response.data.token}`;
-        return api(originalRequest);
-      }
-    }
+    // Manejo de errores aquí
     return Promise.reject(error);
   }
 );
 
-export default api;
+export default api;

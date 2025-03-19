@@ -2,19 +2,23 @@ import React from 'react';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from '../theme.js';
+import '../styles/global.css';
 import Layout from '../components/layout/Layout';
-import {AuthProvider} from '../context/authcontext.js'; // Importa el AuthProvider
+import { GlobalProvider } from '../context/globalcontext.js';
+import { AuthProvider } from '../context/authcontext';
 
 const MyApp = ({ Component, pageProps }) => {
   return (
-    <AuthProvider> {/* Envuelve la aplicación con AuthProvider */}
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <Layout>
-          <Component {...pageProps} />
-        </Layout>
-      </ThemeProvider>
-    </AuthProvider>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <AuthProvider>
+        <GlobalProvider>
+          <Layout>
+            <Component {...pageProps} />
+          </Layout>
+        </GlobalProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

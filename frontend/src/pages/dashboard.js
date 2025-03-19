@@ -1,26 +1,27 @@
-import React from 'react';
-import { Container, Typography, Box } from '@mui/material';
-import { authMiddleware } from '@/utils/auth';
+import React, { useContext, useEffect } from 'react';
+import { useRouter } from 'next/router';
+import { AuthContext } from '../context/authcontext';
 
-const DashboardPage = () => {
+const Dashboard = () => {
+  const { isAuthenticated } = useContext(AuthContext);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/auth/login');
+    }
+  }, [isAuthenticated, router]);
+
+  if (!isAuthenticated) {
+    return <p>Loading...</p>;
+  }
+
   return (
-    <Container maxWidth="sm">
-      <Box sx={{ mt: 4 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Dashboard
-        </Typography>
-        <Typography variant="body1" gutterBottom>
-          This is the dashboard page.
-        </Typography>
-      </Box>
-    </Container>
+    <div>
+      <h1>Dashboard</h1>
+      <p>Welcome to the dashboard!</p>
+    </div>
   );
 };
 
-export const getServerSideProps = authMiddleware(async (context) => {
-  return {
-    props: {},
-  };
-});
-
-export default DashboardPage;
+export default Dashboard;

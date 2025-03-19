@@ -20,7 +20,7 @@ const LoginForm = () => {
       login(data.token);
       router.push('/dashboard');
     } catch (error) {
-      setError(error.message);
+      setError(error.response?.data?.message || 'Login failed');
     }
   };
 
