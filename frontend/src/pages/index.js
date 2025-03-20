@@ -1,6 +1,7 @@
 import React from 'react';
 import { Container, Typography, Box, Button } from '@mui/material';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import InstagramIcon from '@mui/icons-material/Instagram';
 
 const HomePage = () => {
   return (
@@ -101,24 +102,24 @@ const HomePage = () => {
         <Typography variant="body1" gutterBottom>
           Soporte y atención personalizada en cada etapa de tu tratamiento.
         </Typography>
-        <Button
-          variant="contained"
-          color="success"
-          startIcon={<WhatsAppIcon />}
-          sx={{ position: 'fixed', bottom: 16, right: 16 }}
-          href="https://wa.me/4492091624"
-        >
-          Contáctanos por WhatsApp
-        </Button>
-        <Button
-          variant="contained"
-          color="success"
-          startIcon={<WhatsAppIcon />}
-          sx={{ position: 'fixed', bottom: 16, right: 16 }}
-          href="https://wa.me/4492091624"
-        >
-          Contáctanos por WhatsApp
-        </Button>
+        <Box sx={{ position: 'fixed', bottom: 16, right: 16, display: 'flex', flexDirection: 'column', gap: 1 }}>
+          <Button
+            variant="contained"
+            color="success"
+            startIcon={<WhatsAppIcon />}
+            href="https://wa.me/4492091624"
+          >
+            Contáctanos por WhatsApp
+          </Button>
+          <Button
+            variant="contained"
+            color="secondary"
+            startIcon={<InstagramIcon />}
+            href="https://www.instagram.com/tu_cuenta_de_instagram"
+          >
+            Síguenos en Instagram
+          </Button>
+        </Box>
       </Box>
     </Container>
   );
