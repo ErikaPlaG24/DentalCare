@@ -21,7 +21,7 @@ export const getActivities = async (page = 1, limit = 10) => {
 
 export const getActivityById = async (activityId) => {
     try {
-      const response = await api.get(/activities/${activityId});
+      const response = await api.get(`/activities/${activityId}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -30,7 +30,7 @@ export const getActivityById = async (activityId) => {
 
 export const updateActivity = async (activityId, activityData) => {
     try {
-      const response = await api.put(/users/${activityId}, activityData);
+      const response = await api.put(`/users/${activityId}`, activityData);
       return response.data;
     } catch (error) {
       throw error;
@@ -39,7 +39,7 @@ export const updateActivity = async (activityId, activityData) => {
 
   export const deleteActivity = async (activityId) => {
     try {
-      await api.delete(/activities/${activityId});
+      await api.delete(`/activities/${activityId}`);
     } catch (error) {
       throw error;
     }
@@ -47,7 +47,7 @@ export const updateActivity = async (activityId, activityData) => {
 
   export const getActivitiesPerUser = async (userId) => {
     try {
-      const response = await api.get(/users/${userId});
+      const response = await api.get(`/users/${userId}`);
       return response.data;
     } catch (error) {
       throw error;

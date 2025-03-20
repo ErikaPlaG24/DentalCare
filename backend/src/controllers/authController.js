@@ -2,20 +2,22 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
-
-// Function to handle errors
-const handleError = (res, error, statusCode = 500) => {
-  res.status(statusCode).json({ message: error.message });
-};
+const RefreshToken = require('../models/refreshToken');
 
 // Function to generate JWT token
-const generateToken = (userId) => jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '1h' });
+const generateToken = (userId, name, role) => jwt.sign({ userId, name, role }, process.env.NEXT_PUBLIC_JWT_SECRET, { expiresIn: '1h' });
 
 // Function to check if user exists
 const checkUserExists = async (email) => User.findOne({ email });
 
 // Function to hash password
 const hashPassword = async (password) => bcrypt.hash(password, 10);
+
+// Function to generate refresh token
+const generateRefreshToken = (userId) => {
+  const refreshToken = jwt.sign({ userId }, process.env.NEXT_PUBLIC_JWT_REFRESH_SECRET, { expiresIn: '7d' });
+  return new RefreshToken({ token: refreshToken, userId }).save();
+};
 
 /**
  * @swagger
@@ -31,20 +33,19 @@ const hashPassword = async (password) => bcrypt.hash(password, 10);
  *             type: object
  *             required:
  *               - userName
- *               
  *               - email
  *               - password
- *   
+ *               - role
  *             properties:
  *               userName:
  *                 type: string
- *            
  *               email:
  *                 type: string
  *               password:
  *                 type: string
  *               role:
- *              
+ *                 type: string
+ *                 enum: ['Admin', 'Doctor', 'Patient', 'Assistent']
  *     responses:
  *       201:
  *         description: User registered successfully
@@ -53,36 +54,36 @@ const hashPassword = async (password) => bcrypt.hash(password, 10);
  *       500:
  *         description: Some server error
  */
-
-exports.register = async (req, res) => {
+exports.register = async (req, res, next) => {
   try {
     const {
-      userName, userDisplayName, email, password, role,
+      userName, email, password, role = 'Patient',
     } = req.body;
 
-    // Check if user already exists
+    console.log('Register attempt:', { userName, email, role });
+
     const existingUser = await checkUserExists(email);
     if (existingUser) {
+      console.log('User already exists');
       return res.status(400).json({ message: 'User already exists' });
     }
 
-    // Hash the password
     const hashedPassword = await hashPassword(password);
 
-    // Create a new user
     const newUser = new User({
       userName,
-      userDisplayName,
       email,
       password: hashedPassword,
       role,
     });
-
     await newUser.save();
+
+    console.log('User registered successfully');
 
     res.status(201).json({ message: 'User registered successfully' });
   } catch (error) {
-    handleError(res, error);
+    console.error('Error during registration:', error);
+    next(error);
   }
 };
 
@@ -121,29 +122,75 @@ exports.register = async (req, res) => {
  *       500:
  *         description: Some server error
  */
-
-exports.login = async (req, res) => {
+exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    // Check if user exists
     const user = await checkUserExists(email);
     if (!user) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
 
-    // Verify the password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
 
-    // Generate a JWT token
     // eslint-disable-next-line no-underscore-dangle
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, user.role, user.userDisplayName);
+    // eslint-disable-next-line no-underscore-dangle
+    const refreshToken = await generateRefreshToken(user._id);
 
-    res.status(200).json({ token });
+    res.status(200).json({ token, refreshToken: refreshToken.token });
   } catch (error) {
-    handleError(res, error);
+    next(error);
+  }
+};
+
+/**
+ * @swagger
+ * /auth/refresh-token:
+ *   post:
+ *     summary: Refresh the access token
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - refreshToken
+ *             properties:
+ *               refreshToken:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Token refreshed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 token:
+ *                   type: string
+ *                 refreshToken:
+ *                   type: string
+ *       400:
+ *         description: Invalid refresh token
+ */
+exports.refreshToken = async (req, res, next) => {
+  try {
+    const { token } = req.body;
+    const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+    const user = await User.findById(decoded.userId);
+    if (user) {
+      const newToken = generateToken(user.userId, user.name, user.role);
+      res.status(200).json({ token: newToken });
+    } else {
+      res.status(401).json({ message: 'Invalid refresh token' });
+    }
+  } catch (error) {
+    next(error);
   }
 };

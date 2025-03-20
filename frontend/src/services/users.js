@@ -12,7 +12,7 @@ export const getUsers = async (page = 1, limit = 10) => {
 
 export const getUserById = async (userId) => {
   try {
-    const response = await api.get(/users/${userId});
+    const response = await api.get(`/users/${userId}`);
     return response.data;
   } catch (error) {
     throw error;
@@ -30,7 +30,7 @@ export const createUser = async (userData) => {
 
 export const updateUser = async (userId, userData) => {
   try {
-    const response = await api.put(/users/${userId}, userData);
+    const response = await api.put(`/users/${userId}`, userData);
     return response.data;
   } catch (error) {
     throw error;
@@ -39,7 +39,7 @@ export const updateUser = async (userId, userData) => {
 
 export const deleteUser = async (userId) => {
   try {
-    await api.delete(/users/${userId});
+    await api.delete(`/users/${userId}`);
   } catch (error) {
     throw error;
   }

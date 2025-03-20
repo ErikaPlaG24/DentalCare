@@ -18,7 +18,6 @@ export const register = async (userName, email, password) => {
   }
 };
 
-
 export const refreshToken = async (token) => {
   try {
     const response = await api.post('/auth/refresh-token', { token });
@@ -27,5 +26,3 @@ export const refreshToken = async (token) => {
     throw error;
   }
 };
-
-refreshToken

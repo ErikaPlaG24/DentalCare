@@ -8,7 +8,7 @@ api.interceptors.request.use(
   (config) => {
     const token = document.cookie.split('; ').find(row => row.startsWith('token='));
     if (token) {
-      config.headers.Authorization = Bearer ${token.split('=')[1]};
+      config.headers.Authorization = `Bearer ${token.split('=')[1]}`;
     }
     return config;
   },
@@ -24,8 +24,8 @@ api.interceptors.response.use(
       const refreshToken = document.cookie.split('; ').find(row => row.startsWith('refreshToken='));
       if (refreshToken) {
         const response = await api.post('/auth/refresh-token', { token: refreshToken.split('=')[1] });
-        document.cookie = token=${response.data.token}; path=/;
-        originalRequest.headers.Authorization = Bearer ${response.data.token};
+        document.cookie = `token=${response.data.token}; path=/`;
+        originalRequest.headers.Authorization = `Bearer ${response.data.token}`;
         return api(originalRequest);
       }
     }
@@ -33,4 +33,4 @@ api.interceptors.response.use(
   }
 );
 
-export default api;
+export default api;

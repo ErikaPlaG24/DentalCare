@@ -17,4 +17,8 @@ router.post('/auth/login', [
   body('password').notEmpty().withMessage('Password is required'),
 ], validate, authController.login);
 
+router.post('/refresh-token', [
+  body('token').notEmpty().withMessage('Refresh token is required'),
+], authController.refreshToken);
+
 module.exports = router;
