@@ -2,9 +2,13 @@ import React from 'react';
 import { Container, Typography, Box, Button } from '@mui/material';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import InstagramIcon from '@mui/icons-material/Instagram';
+import Navbar from '../components/layout/Navbar';
+import Footer from '@/components/layout/Footer';
 
 const HomePage = () => {
   return (
+  <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <Navbar />
     <Container maxWidth="md">
       <Box sx={{ mt: 4 }}>
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
@@ -122,6 +126,9 @@ const HomePage = () => {
         </Box>
       </Box>
     </Container>
+    <Footer />
+  </div>
+    
   );
 };
 
