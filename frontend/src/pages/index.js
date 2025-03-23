@@ -5,6 +5,7 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 import Navbar from '../components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 
+
 const HomePage = () => {
   return (
   <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
