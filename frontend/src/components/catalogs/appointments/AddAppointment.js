@@ -1,28 +1,27 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, Alert, Autocomplete } from '@mui/material';
-import { addContact } from '../../../api/contactApi';
-import { getAllCustomers } from '../../../api/customerApi';
+import { addAppointment, getAppointments } from '../../../services/appointment';
 import Loading from '../../common/Loading';
 
-const AddContact = () => {
+const AddAppointment = () => {
   const router = useRouter();
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
-  const [customers, setCustomers] = useState([]);
+  const [appointments, setAppointments] = useState([]);
 
   useEffect(() => {
-    fetchCustomers();
+    fetchAppointments();
   }, []);
 
-  const fetchCustomers = async () => {
+  const fetchAppointments = async () => {
     try {
-      const result = await getAllCustomers();
-      setCustomers(result);
+      const result = await getAppointments();
+      setAppointments(result);
     } catch (error) {
-      console.error('Error fetching customers:', error);
+      console.error('Error fetching appointments:', error);
     }
   };
 
@@ -31,17 +30,17 @@ const AddContact = () => {
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleCustomerChange = (event, value) => {
-    setFormData({ ...formData, idCustomer: value ? value.idCustomer : '' });
+  const handleAppointmentChange = (event, value) => {
+    setFormData({ ...formData, idAppointment: value ? value.idAppointment : '' });
   };
 
   useEffect(() => {
-    const isValid = formData.name && formData.position && formData.email && formData.phone && formData.idCustomer;
+    const isValid = formData.name && formData.position && formData.email && formData.phone && formData.idAppointment;
     setIsFormValid(isValid);
   }, [formData]);
 
   const validateForm = () => {
-    if (!formData.name || !formData.position || !formData.email || !formData.phone || !formData.idCustomer) {
+    if (!formData.name || !formData.position || !formData.email || !formData.phone || !formData.idAppointment) {
       setError('All fields are required.');
       return false;
     }
@@ -61,16 +60,16 @@ const AddContact = () => {
     setLoading(true);
     try {
       const created = new Date().toISOString();
-      const createdBy = user ? user.userName : 'unknown';
-      const status = await addContact({ ...formData, createdBy, created });
-      if (status === 200) {
+      const createdBy = 'unknown'; // Ajusta esto según sea necesario
+      const appointment = await addAppointment({ ...formData, createdBy, created });
+      if (appointment) {
         setError('');
-        router.push('/catalogs/contacts');
+        router.push('/catalogs/appointments');
       } else {
-        setError('Error adding contact.');
+        setError('Error adding appointment.');
       }
     } catch (error) {
-      setError('Error adding contact: ' + error.message);
+      setError('Error adding appointment: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -85,17 +84,17 @@ const AddContact = () => {
       {loading ? <Loading /> :
         <Box sx={{ mt: 8 }}>
           <Typography variant="h4" component="h1" gutterBottom>
-            Add New Contact
+            Add New Appointment
           </Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <Autocomplete
-            options={customers}
+            options={appointments}
             getOptionLabel={(option) => option.name}
-            onChange={handleCustomerChange}
+            onChange={handleAppointmentChange}
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Customer"
+                label="Appointment"
                 variant="outlined"
                 fullWidth
                 margin="normal"
@@ -164,4 +163,4 @@ const AddContact = () => {
   );
 };
 
-export default AddContact;
+export default AddAppointment;

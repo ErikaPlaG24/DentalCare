@@ -1,6 +1,4 @@
-//const { default: next } = require('next');
 const User = require('../models/user');
-
 
 /**
  * @swagger
@@ -27,14 +25,13 @@ const User = require('../models/user');
  *       400:
  *         description: Error al crear usuario
  */
-
-exports.createUser = async (req, res) => {
+exports.createUser = async (req, res, next) => {
   try {
     const user = new User(req.body);
     await user.save();
     res.status(201).send(user);
   } catch (error) {
-    next  (error);
+    next(error);
   }
 };
 
@@ -98,7 +95,6 @@ exports.createUser = async (req, res) => {
  *       400:
  *         description: Error al obtener actividades
  */
-
 exports.getUsers = async (req, res, next) => {
   try {
     const { page = 1, limit = 10 } = req.query;
@@ -142,10 +138,9 @@ exports.getUsers = async (req, res, next) => {
  *       400:
  *         description: Error al obtener usuario
  */
-
-exports.updateUser = async (req, res) => {
+exports.getUserById = async (req, res, next) => {
   try {
-    const user = await User.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const user = await User.findById(req.params.id);
     if (!user) {
       return res.status(404).send({ message: 'Usuario no encontrado' });
     }
@@ -154,42 +149,6 @@ exports.updateUser = async (req, res) => {
     next(error);
   }
 };
-
-/**
- * @swagger
- * /users/{id}:
- *   delete:
- *     summary: Elimina un usuario por ID
- *     tags: [Usuarios]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Usuario eliminado
- *       404:
- *         description: Usuario no encontrado
- *       400:
- *         description: Error al eliminar Usuario
- */
-
-exports.deleteUser = async (req, res) => {
-  try {
-    const user = await User.findByIdAndDelete(req.params.id);
-    if (!user) {
-      return res.status(404).send({ message: 'Usuario no encontrado' });
-    }
-    res.status(204).send();
-  } catch (error) {
-    next(error);
-  }
-};
-
 
 /**
  * @swagger
@@ -229,13 +188,47 @@ exports.deleteUser = async (req, res) => {
  *       400:
  *         description: Error al actualizar el Usuario
  */
-exports.getUserById = async (req, res) => {
+exports.updateUser = async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id);
+    const user = await User.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!user) {
       return res.status(404).send({ message: 'Usuario no encontrado' });
     }
     res.status(200).send(user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @swagger
+ * /users/{id}:
+ *   delete:
+ *     summary: Elimina un usuario por ID
+ *     tags: [Usuarios]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Usuario eliminado
+ *       404:
+ *         description: Usuario no encontrado
+ *       400:
+ *         description: Error al eliminar Usuario
+ */
+exports.deleteUser = async (req, res, next) => {
+  try {
+    const user = await User.findByIdAndDelete(req.params.id);
+    if (!user) {
+      return res.status(404).send({ message: 'Usuario no encontrado' });
+    }
+    res.status(204).send();
   } catch (error) {
     next(error);
   }

@@ -3,11 +3,11 @@ import { useRouter } from 'next/router';
 import { Container, Typography, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { getAllContacts, deleteContact } from '../../../api/contactApi';
+import { getAppointments, deleteAppointment } from '../../../services/appointment';
 
-const ContactList = () => {
+const AppointmentsList = () => {
   const router = useRouter();
-  const [contacts, setContacts] = useState([]);
+  const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -17,10 +17,10 @@ const ContactList = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const result = await getAllContacts();
-      setContacts(result);
+      const result = await getAppointments();
+      setAppointments(result);
     } catch (error) {
-      console.error('Error fetching contacts:', error);
+      console.error('Error fetching appointments:', error);
     } finally {
       setLoading(false);
     }
@@ -28,19 +28,19 @@ const ContactList = () => {
 
   const handleDelete = async (id) => {
     try {
-      await deleteContact(id);
+      await deleteAppointment(id);
       fetchData();
     } catch (error) {
-      console.error('Error deleting contact:', error);
+      console.error('Error deleting appointment:', error);
     }
   };
 
   const handleAdd = () => {
-    router.push('/catalogs/contacts/add');
+    router.push('/catalogs/appointments/add');
   };
 
   const handleEdit = (id) => {
-    router.push(`/catalogs/contacts/edit/${id}`);
+    router.push(`/catalogs/appointments/edit/${id}`);
   };
 
   const handleBack = () => {
@@ -50,10 +50,10 @@ const ContactList = () => {
   return (
     <Container>
       <Typography variant="h4" component="h1" gutterBottom>
-        Contacts
+        Appointments
       </Typography>
       <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
-        Add New Contact
+        Add New Appointment
       </Button>
       <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mb: 2, ml: 2 }}>
         Back
@@ -66,29 +66,29 @@ const ContactList = () => {
             <TableHead>
               <TableRow>
                 <TableCell>Actions</TableCell>
-                <TableCell>Name</TableCell>
-                <TableCell>Position</TableCell>
-                <TableCell>Email</TableCell>
-                <TableCell>Phone</TableCell>
-                <TableCell>Notes</TableCell>
+                <TableCell>Patient</TableCell>
+                <TableCell>Doctor</TableCell>
+                <TableCell>Date</TableCell>
+                <TableCell>Time</TableCell>
+                <TableCell>Status</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {contacts.map((contact) => (
-                <TableRow key={contact.idContact}>
+              {appointments.map((appointment) => (
+                <TableRow key={appointment.id}>
                   <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(contact.idContact)} sx={{ mr: 1 }}>
+                    <IconButton color="primary" onClick={() => handleEdit(appointment.id)} sx={{ mr: 1 }}>
                       <EditIcon />
                     </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(contact.idContact)}>
+                    <IconButton color="error" onClick={() => handleDelete(appointment.id)}>
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>
-                  <TableCell>{contact.name}</TableCell>
-                  <TableCell>{contact.position}</TableCell>
-                  <TableCell>{contact.email}</TableCell>
-                  <TableCell>{contact.phone}</TableCell>
-                  <TableCell>{contact.notes}</TableCell>
+                  <TableCell>{appointment.patientName}</TableCell>
+                  <TableCell>{appointment.doctorName}</TableCell>
+                  <TableCell>{appointment.date}</TableCell>
+                  <TableCell>{appointment.time}</TableCell>
+                  <TableCell>{appointment.status}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -99,4 +99,4 @@ const ContactList = () => {
   );
 };
 
-export default ContactList;
+export default AppointmentsList;
