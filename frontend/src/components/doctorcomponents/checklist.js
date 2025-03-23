@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography, Avatar } from '@mui/material';
 
-const Checklist = () => {
+const CheckList = () => {
   return (
     <Box
       sx={{
@@ -35,4 +35,4 @@ const Checklist = () => {
   );
 };
 
-export default Checklist;
+export default CheckList;
