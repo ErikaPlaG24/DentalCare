@@ -1,8 +1,8 @@
 import React from 'react';
 import { Box } from '@mui/material';
-import Sidebar from '../components/doctorcomponents/Sidebar';
+import Sidebar from '../components/doctorcomponents/sidebar';
 import MainContent from '../components/doctorcomponents/MainContent';
-import CheckList from '../components/doctorcomponents/CheckList';
+import CheckList from '../components/doctorcomponents/checklist';
 
 const DoctorDashboard = () => {
   return (
