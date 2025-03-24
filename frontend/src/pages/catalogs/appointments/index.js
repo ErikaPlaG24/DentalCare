@@ -1,7 +1,7 @@
-import AppointmentList from '../../../components/catalogs/appointments/AppointmentsList';
+import AppointmentsList from '../../../components/catalogs/appointments/AppointmentsList';
 
 const AppointmentListPage = () => {
-  return <AppointmentList />;
+  return <AppointmentsList />;
 };
 
 export default AppointmentListPage;

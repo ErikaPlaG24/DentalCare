@@ -3,14 +3,22 @@ import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, Alert, Autocomplete } from '@mui/material';
 import { addAppointment, getAppointments } from '../../../services/appointment';
 import Loading from '../../common/Loading';
+import { getPatients, getDoctors } from '../../../services/users';
 
 const AddAppointment = () => {
   const router = useRouter();
-  const [formData, setFormData] = useState({});
+  const [formData, setFormData] = useState({
+    Id_Patient: '',
+    Id_Doctor: '',
+    Date_Appointment: '',
+    Appointment_status: 'pendiente',
+    Comments: '',
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
-  const [appointments, setAppointments] = useState([]);
+  const [patients, setPatients] = useState([]);
+  const [doctors, setDoctors] = useState([]);
 
   useEffect(() => {
     fetchAppointments();
@@ -18,8 +26,11 @@ const AddAppointment = () => {
 
   const fetchAppointments = async () => {
     try {
-      const result = await getAppointments();
-      setAppointments(result);
+      // Aquí puedes agregar funciones para obtener pacientes y doctores
+      const patientsResult = await getPatients(); // Cambia esto por la API real para obtener pacientes
+      const doctorsResult = await getDoctors(); // Cambia esto por la API real para obtener doctores
+      setPatients(patientsResult);
+      setDoctors(doctorsResult);
     } catch (error) {
       console.error('Error fetching appointments:', error);
     }
@@ -30,23 +41,17 @@ const AddAppointment = () => {
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleAppointmentChange = (event, value) => {
-    setFormData({ ...formData, idAppointment: value ? value.idAppointment : '' });
+  const handlePatientChange = (event, value) => {
+    setFormData({ ...formData, Id_Patient: value ? value._id : '' });
   };
 
-  useEffect(() => {
-    const isValid = formData.name && formData.position && formData.email && formData.phone && formData.idAppointment;
-    setIsFormValid(isValid);
-  }, [formData]);
+  const handleDoctorChange = (event, value) => {
+    setFormData({ ...formData, Id_Doctor: value ? value._id : '' });
+  };
 
   const validateForm = () => {
-    if (!formData.name || !formData.position || !formData.email || !formData.phone || !formData.idAppointment) {
+    if (!formData.Id_Patient || !formData.Id_Doctor || !formData.Date_Appointment || !formData.Appointment_status) {
       setError('All fields are required.');
-      return false;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      setError('Invalid email format.');
       return false;
     }
     setError('');
@@ -59,9 +64,7 @@ const AddAppointment = () => {
     }
     setLoading(true);
     try {
-      const created = new Date().toISOString();
-      const createdBy = 'unknown'; // Ajusta esto según sea necesario
-      const appointment = await addAppointment({ ...formData, createdBy, created });
+      const appointment = await addAppointment(formData);
       if (appointment) {
         setError('');
         router.push('/catalogs/appointments');
@@ -88,13 +91,28 @@ const AddAppointment = () => {
           </Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <Autocomplete
-            options={appointments}
+            options={patients}
             getOptionLabel={(option) => option.name}
-            onChange={handleAppointmentChange}
+            onChange={handlePatientChange}
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Appointment"
+                label="Patient"
+                variant="outlined"
+                fullWidth
+                margin="normal"
+                required
+              />
+            )}
+          />
+          <Autocomplete
+            options={doctors}
+            getOptionLabel={(option) => option.name}
+            onChange={handleDoctorChange}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Doctor"
                 variant="outlined"
                 fullWidth
                 margin="normal"
@@ -103,55 +121,26 @@ const AddAppointment = () => {
             )}
           />
           <TextField
-            label="Name"
-            name="name"
+            label="Date Appointment"
+            name="Date_Appointment"
+            type="datetime-local"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.name || ''}
+            value={formData.Date_Appointment}
             onChange={handleChange}
             required
           />
           <TextField
-            label="Position"
-            name="position"
+            label="Comments"
+            name="Comments"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.position || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Email"
-            name="email"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.email || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Phone"
-            name="phone"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.phone || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Notes"
-            name="notes"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.notes || ''}
+            value={formData.Comments}
             onChange={handleChange}
           />
-          <Button variant="contained" color="primary" onClick={handleAdd} disabled={!isFormValid || loading} sx={{ mt: 2 }}>
+          <Button variant="contained" color="primary" onClick={handleAdd} disabled={loading} sx={{ mt: 2 }}>
             Add
           </Button>
           <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>

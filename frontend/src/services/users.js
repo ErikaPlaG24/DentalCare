@@ -44,3 +44,22 @@ export const deleteUser = async (userId) => {
     throw error;
   }
 };
+
+export const getPatients = async () => {
+  try {
+    const response = await api.get('/patients'); // Llama al endpoint /patients
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// Nueva función para obtener doctores
+export const getDoctors = async () => {
+  try {
+    const response = await api.get('/doctors'); // Llama al endpoint /doctors
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};

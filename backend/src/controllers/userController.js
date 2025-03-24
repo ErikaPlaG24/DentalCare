@@ -233,3 +233,89 @@ exports.deleteUser = async (req, res, next) => {
     next(error);
   }
 };
+
+  /**
+ * @swagger
+ * /patients:
+ *   get:
+ *     summary: Obtiene todos los pacientes
+ *     description: Devuelve una lista de todos los usuarios con el rol de "patient".
+ *     tags:
+ *       - Users
+ *     responses:
+ *       200:
+ *         description: Lista de pacientes obtenida exitosamente.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   _id:
+ *                     type: string
+ *                     description: ID único del paciente.
+ *                     example: 60d0fe4f5311236168a109cf
+ *                   name:
+ *                     type: string
+ *                     description: Nombre del paciente.
+ *                     example: John Doe
+ *                   email:
+ *                     type: string
+ *                     description: Correo electrónico del paciente.
+ *                     example: johndoe@example.com
+ *       500:
+ *         description: Error al obtener la lista de pacientes.
+ */
+
+
+  exports.getPatients = async (req, res) => {
+  try {
+    const patients = await User.find({ role: 'Patient' }).select('name lastname userName');
+    res.status(200).json(patients);
+  } catch (error) {
+    res.status(500).json({ message: 'Error al obtener pacientes', error: error.message });
+  }
+};
+
+  /**
+ * @swagger
+ * /doctors:
+ *   get:
+ *     summary: Obtiene todos los doctores
+ *     description: Devuelve una lista de todos los usuarios con el rol de "doctor".
+ *     tags:
+ *       - Users
+ *     responses:
+ *       200:
+ *         description: Lista de doctores obtenida exitosamente.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   _id:
+ *                     type: string
+ *                     description: ID único del doctor.
+ *                     example: 60d0fe4f5311236168a109d1
+ *                   name:
+ *                     type: string
+ *                     description: Nombre del doctor.
+ *                     example: Dr. House
+ *                   email:
+ *                     type: string
+ *                     description: Correo electrónico del doctor.
+ *                     example: drhouse@example.com
+ *       500:
+ *         description: Error al obtener la lista de doctores.
+ */
+  exports.getDoctors = async (req, res) => {
+    try {
+      const doctors = await User.find({ role: 'Doctor' }).select('name lastname userName');
+      res.status(200).json(doctors);
+    } catch (error) {
+      res.status(500).json({ message: 'Error al obtener doctores', error: error.message });
+    }
+  };
