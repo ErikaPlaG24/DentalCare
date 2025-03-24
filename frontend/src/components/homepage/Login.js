@@ -13,11 +13,11 @@ const LoginPage = () => {
           {/* Columna izquierda con la imagen */}
           <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFF' }}>
             <img
-              src="https://static.vecteezy.com/system/resources/previews/007/253/116/non_2x/dentist-man-examining-patient-teeth-on-white-background-free-vector.jpg"
+            src= "/images/Login.jpg"
               style={{
                 maxWidth: '100%',
                 height: 'auto',
-                maxHeight: '500px',
+                maxHeight: '600px',
               }}
             />
           </div>
