@@ -27,6 +27,15 @@ export const getAppointmentById = async (appointmentId) => {
   }
 };
 
+export const updateAppointment = async (appointmentData) => {
+  try {
+    const response = await api.put(`/appointments/${appointmentData.id}`, appointmentData);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const deleteAppointment = async (appointmentId) => {
   try {
     await api.delete(`/appointments/${appointmentId}`);

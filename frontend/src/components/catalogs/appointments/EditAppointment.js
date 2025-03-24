@@ -1,8 +1,8 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, Alert, Autocomplete } from '@mui/material';
-import { getAppointmentById, updateAppointment } from '../../../services/appointment';//correcta
-import { getAllAppointments } from '../../../api/customerApi';//api fea
+import { getAppointmentById, updateAppointment, getAppointments } from '../../../services/appointment';//correcta
+//import { getAllAppointments } from '../../../api/customerApi';//api fea
 import Loading from '../../common/Loading';
 
 const EditAppointment = () => {
