@@ -27,9 +27,6 @@ const LoginForm = () => {
   return (
     <Container maxWidth="sm">
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Login
-        </Typography>
         {error && (
           <Typography variant="body1" color="error" gutterBottom>
             {error}
@@ -45,7 +42,7 @@ const LoginForm = () => {
             onChange={(e) => setEmail(e.target.value)}
           />
           <TextField
-            label="Password"
+            label="Contraseña"
             type="password"
             fullWidth
             margin="normal"
@@ -53,7 +50,7 @@ const LoginForm = () => {
             onChange={(e) => setPassword(e.target.value)}
           />
           <Button type="submit" variant="contained" color="primary" fullWidth>
-            Login
+            Iniciar Sesión
           </Button>
         </form>
       </Box>
