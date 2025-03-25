@@ -3,16 +3,16 @@ import { useRouter } from 'next/router';
 import { Container, Typography, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { getAllCustomers, deleteCustomer } from '../../../api/customerApi';
+import { getAllActivities, deleteActivity } from '../../../api/activityApi';
 
 const stateMapping = {
   1: 'Active',
   0: 'Inactive'
 };
 
-const CustomerList = () => {
+const ActivityList = () => {
   const router = useRouter();
-  const [customers, setCustomers] = useState([]);
+  const [customers, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ const CustomerList = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const result = await getAllCustomers();
+      const result = await getAllActivities();
       setCustomers(result);
     } catch (error) {
       console.error('Error fetching customers:', error);

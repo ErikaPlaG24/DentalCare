@@ -54,9 +54,10 @@ const Appointment = require('../models/appointment');
  *       400:
  *         description: Error al obtener citas
  */
+
+
 exports.getAppointments = async (req, res) => {
   try {
-
     const { page = 1, limit = 10 } = req.query;
     const appointments = await Appointment.find()
       .skip((page - 1) * limit)
@@ -68,11 +69,10 @@ exports.getAppointments = async (req, res) => {
       total: totalAppointments,
       page: parseInt(page, 10),
       limit: parseInt(limit, 10),
-      data: appointments,
+      appointments, // Asegúrate de que esta propiedad sea un array
     });
   } catch (error) {
     res.status(500).json({ message: 'Error al obtener citas', error });
-
   }
 };
 

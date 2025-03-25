@@ -4,6 +4,7 @@ const userController = require('../controllers/userController');
 const validate = require('../middlewares/validation');
 const authMiddleware = require('../middlewares/authMiddleware');
 const { body, param, query } = require('express-validator');
+const { getPatients, getDoctors } = require('../controllers/userController');
 
 
 router.post('/users', [
@@ -36,6 +37,8 @@ router.get('/users/:id', [
   param('id').isMongoId().withMessage('Invalid user ID'),
 ], validate, authMiddleware, userController.getUserById);
 
+router.get('/patients', validate, authMiddleware, getPatients);
 
+router.get('/doctors',validate, authMiddleware, getDoctors);
 
 module.exports = router;

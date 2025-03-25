@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import CatalogCard from '../components/catalog/CatalogCard';
 
 const catalogs = [
-  { name: 'Appointments', path: 'appointment' },
+  { name: 'Appointments', path: 'appointments' },
   { name: 'Prescriptions', path: 'prescription' },
   { name: 'Users', path: 'users' },
   { name: 'Diagnostics', path: 'diagnostic' },

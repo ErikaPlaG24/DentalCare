@@ -1,28 +1,38 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, Alert, Autocomplete } from '@mui/material';
-import { addContact } from '../../../api/contactApi';
-import { getAllCustomers } from '../../../api/customerApi';
+import { addAppointment, getAppointments } from '../../../services/appointment';
 import Loading from '../../common/Loading';
+import { getPatients, getDoctors } from '../../../services/users';
 
-const AddContact = () => {
+const AddAppointment = () => {
   const router = useRouter();
-  const [formData, setFormData] = useState({});
+  const [formData, setFormData] = useState({
+    Id_Patient: '',
+    Id_Doctor: '',
+    Date_Appointment: '',
+    Appointment_status: 'pendiente',
+    Comments: '',
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
-  const [customers, setCustomers] = useState([]);
+  const [patients, setPatients] = useState([]);
+  const [doctors, setDoctors] = useState([]);
 
   useEffect(() => {
-    fetchCustomers();
+    fetchAppointments();
   }, []);
 
-  const fetchCustomers = async () => {
+  const fetchAppointments = async () => {
     try {
-      const result = await getAllCustomers();
-      setCustomers(result);
+      // Aquí puedes agregar funciones para obtener pacientes y doctores
+      const patientsResult = await getPatients(); // Cambia esto por la API real para obtener pacientes
+      const doctorsResult = await getDoctors(); // Cambia esto por la API real para obtener doctores
+      setPatients(patientsResult);
+      setDoctors(doctorsResult);
     } catch (error) {
-      console.error('Error fetching customers:', error);
+      console.error('Error fetching appointments:', error);
     }
   };
 
@@ -31,23 +41,17 @@ const AddContact = () => {
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleCustomerChange = (event, value) => {
-    setFormData({ ...formData, idCustomer: value ? value.idCustomer : '' });
+  const handlePatientChange = (event, value) => {
+    setFormData({ ...formData, Id_Patient: value ? value._id : '' });
   };
 
-  useEffect(() => {
-    const isValid = formData.name && formData.position && formData.email && formData.phone && formData.idCustomer;
-    setIsFormValid(isValid);
-  }, [formData]);
+  const handleDoctorChange = (event, value) => {
+    setFormData({ ...formData, Id_Doctor: value ? value._id : '' });
+  };
 
   const validateForm = () => {
-    if (!formData.name || !formData.position || !formData.email || !formData.phone || !formData.idCustomer) {
+    if (!formData.Id_Patient || !formData.Id_Doctor || !formData.Date_Appointment || !formData.Appointment_status) {
       setError('All fields are required.');
-      return false;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      setError('Invalid email format.');
       return false;
     }
     setError('');
@@ -60,17 +64,15 @@ const AddContact = () => {
     }
     setLoading(true);
     try {
-      const created = new Date().toISOString();
-      const createdBy = user ? user.userName : 'unknown';
-      const status = await addContact({ ...formData, createdBy, created });
-      if (status === 200) {
+      const appointment = await addAppointment(formData);
+      if (appointment) {
         setError('');
-        router.push('/catalogs/contacts');
+        router.push('/catalogs/appointments');
       } else {
-        setError('Error adding contact.');
+        setError('Error adding appointment.');
       }
     } catch (error) {
-      setError('Error adding contact: ' + error.message);
+      setError('Error adding appointment: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -85,17 +87,32 @@ const AddContact = () => {
       {loading ? <Loading /> :
         <Box sx={{ mt: 8 }}>
           <Typography variant="h4" component="h1" gutterBottom>
-            Add New Contact
+            Add New Appointment
           </Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <Autocomplete
-            options={customers}
-            getOptionLabel={(option) => option.name}
-            onChange={handleCustomerChange}
+            options={patients}
+            getOptionLabel={(option) => option.userName}
+            onChange={handlePatientChange}
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Customer"
+                label="Patient"
+                variant="outlined"
+                fullWidth
+                margin="normal"
+                required
+              />
+            )}
+          />
+          <Autocomplete
+            options={doctors}
+            getOptionLabel={(option) => option.userName}
+            onChange={handleDoctorChange}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Doctor"
                 variant="outlined"
                 fullWidth
                 margin="normal"
@@ -104,55 +121,26 @@ const AddContact = () => {
             )}
           />
           <TextField
-            label="Name"
-            name="name"
+            label="Date Appointment"
+            name="Date_Appointment"
+            type="datetime-local"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.name || ''}
+            value={formData.Date_Appointment}
             onChange={handleChange}
             required
           />
           <TextField
-            label="Position"
-            name="position"
+            label="Comments"
+            name="Comments"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.position || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Email"
-            name="email"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.email || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Phone"
-            name="phone"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.phone || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Notes"
-            name="notes"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.notes || ''}
+            value={formData.Comments}
             onChange={handleChange}
           />
-          <Button variant="contained" color="primary" onClick={handleAdd} disabled={!isFormValid || loading} sx={{ mt: 2 }}>
+          <Button variant="contained" color="primary" onClick={handleAdd} disabled={loading} sx={{ mt: 2 }}>
             Add
           </Button>
           <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
@@ -164,4 +152,4 @@ const AddContact = () => {
   );
 };
 
-export default AddContact;
+export default AddAppointment;
