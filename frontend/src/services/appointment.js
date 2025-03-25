@@ -1,55 +1,65 @@
 import api from '../config/services';
 
-export const createUser = async (userData) => {
-    try {
-      const response = await api.post('/users', userData);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  export const getAppointments = async (page = 1, limit = 10) => {
-    try {
-      const response = await api.get('/appointments', { params: { page, limit } });
-      return response.data;
-  
+export const addAppointment = async (appointmentData) => {
+  try {
+    const response = await api.post('/appointment', appointmentData);
+    return response.data;
   } catch (error) {
-      throw error;
-    }
-  };
+    throw error;
+  }
+};
 
-  export const getAppointmentById = async (appointmentId) => {
-    try {
-      const response = await api.get(`/appointments/${appointmentId}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  };
+export const getAppointments = async (page = 1, limit = 10) => {
+  try {
+    const response = await api.get('/appointments', { params: { page, limit } });
+    console.log('Appointments:', response.data); 
+    return response.data.appointments; // Asegúrate de devolver el array de citas
+  } catch (error) {
+    console.error('Error fetching appointments:', error);
+    throw error;
+  }
+};
 
-  export const deleteAppointment = async (appointmentId) => {
-    try {
-      await api.delete(`/appointments/${appointmentId}`);
-    } catch (error) {
-      throw error;
-    }
-  };
-  
-  export const getAppointmentsByDoctor = async (doctorId) => {
-    try {
-      const response = await api.get(`/appointments/${doctorId}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  };
+export const getAppointmentById = async (appointmentId) => {
+  try {
+    const response = await api.get(`/appointments/${appointmentId}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
 
-  export const getAppointmentsByPatient = async (patientId) => {
-    try {
-      const response = await api.get(`/appointments/${patientId}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  };
+export const updateAppointment = async (appointmentData) => {
+  try {
+    const response = await api.put(`/appointments/${appointmentData.id}`, appointmentData);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const deleteAppointment = async (appointmentId) => {
+  try {
+    await api.delete(`/appointments/${appointmentId}`);
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getAppointmentsByDoctor = async (doctorId) => {
+  try {
+    const response = await api.get(`/appointments/doctor/${doctorId}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getAppointmentsByPatient = async (patientId) => {
+  try {
+    const response = await api.get(`/appointments/patient/${patientId}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
