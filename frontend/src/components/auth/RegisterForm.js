@@ -44,12 +44,9 @@ const RegisterForm = ({ handleError }) => {
   return (
     <Container maxWidth="sm">
       <Box sx={{ mt: 4 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Register
-        </Typography>
         <form onSubmit={handleRegister}>
           <TextField
-            label="User Name"
+            label="Nombre de Usuario"
             fullWidth
             margin="normal"
             value={userName}
@@ -68,7 +65,7 @@ const RegisterForm = ({ handleError }) => {
             helperText={errors.email}
           />
           <TextField
-            label="Password"
+            label="Contraseña"
             type="password"
             fullWidth
             margin="normal"
@@ -78,13 +75,13 @@ const RegisterForm = ({ handleError }) => {
             helperText={errors.password}
           />
           <Button type="submit" variant="contained" color="primary" fullWidth>
-            Register
+            Registrate
           </Button>
         </form>
         <Box sx={{ mt: 2 }}>
           <Typography variant="body2">
-            Already have an account?
-            <Link href="/auth/login">Login</Link>
+          ¿Ya tienes una cuenta?
+            <Link href="/auth/login">Iniciar Sesión</Link>
           </Typography>
         </Box>
       </Box>
