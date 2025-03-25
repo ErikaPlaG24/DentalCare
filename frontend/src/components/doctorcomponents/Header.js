@@ -7,7 +7,7 @@ const Header = () => {
       <img
         src="/images/Logo.png" 
         alt="Logo"
-        style={{ width: '150px', marginBottom: '1rem' }}
+        style={{ width: '50px', marginBottom: '1rem' }}
       />
       <Typography variant="h5">Dr. Manuel Alejandro Hernàndez De La Riva</Typography>
       <Typography variant="body1">Medico Estomatologo</Typography>
