@@ -23,7 +23,7 @@ const EditAppointment = () => {
 
   const fetchAppointments = async () => {
     try {
-      const result = await getAllAppointments();
+      const result = await getAppointments();
       setAppointments(result);
     } catch (error) {
       console.error('Error fetching Appointments:', error);

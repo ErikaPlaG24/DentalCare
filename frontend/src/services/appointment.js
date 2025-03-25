@@ -2,7 +2,7 @@ import api from '../config/services';
 
 export const addAppointment = async (appointmentData) => {
   try {
-    const response = await api.post('/appointments', appointmentData);
+    const response = await api.post('/appointment', appointmentData);
     return response.data;
   } catch (error) {
     throw error;
@@ -12,8 +12,10 @@ export const addAppointment = async (appointmentData) => {
 export const getAppointments = async (page = 1, limit = 10) => {
   try {
     const response = await api.get('/appointments', { params: { page, limit } });
+    console.log('Appointments:', response.data); 
     return response.data.appointments; // Asegúrate de devolver el array de citas
   } catch (error) {
+    console.error('Error fetching appointments:', error);
     throw error;
   }
 };

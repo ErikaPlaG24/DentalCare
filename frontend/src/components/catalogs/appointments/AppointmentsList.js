@@ -74,24 +74,23 @@ const AppointmentsList = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {appointments.map((appointment) => (
-                <TableRow key={appointment.id}>
-                  <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(appointment.id)} sx={{ mr: 1 }}>
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(appointment.id)}>
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
-                  <TableCell>{appointment.patientName}</TableCell>
-                  <TableCell>{appointment.doctorName}</TableCell>
-                  <TableCell>{appointment.date}</TableCell>
-                  <TableCell>{appointment.time}</TableCell>
-                  <TableCell>{appointment.status}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
+  {appointments.map((appointment) => (
+    <TableRow key={appointment._id}>
+      <TableCell>
+        <IconButton color="primary" onClick={() => handleEdit(appointment._id)} sx={{ mr: 1 }}>
+          <EditIcon />
+        </IconButton>
+        <IconButton color="error" onClick={() => handleDelete(appointment._id)}>
+          <DeleteIcon />
+        </IconButton>
+      </TableCell>
+      <TableCell>{appointment.Id_Patient?.email || 'No Patient Assigned'}</TableCell>
+      <TableCell>{appointment.Id_Doctor?.email || 'No Doctor Assigned'}</TableCell>
+      <TableCell>{new Date(appointment.Date_Appointment).toLocaleDateString()}</TableCell>
+      <TableCell>{appointment.Appointment_status}</TableCell>
+    </TableRow>
+  ))}
+</TableBody>
           </Table>
         </TableContainer>
       )}

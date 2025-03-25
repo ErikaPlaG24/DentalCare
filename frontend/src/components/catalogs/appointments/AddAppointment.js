@@ -92,7 +92,7 @@ const AddAppointment = () => {
           {error && <Alert severity="error">{error}</Alert>}
           <Autocomplete
             options={patients}
-            getOptionLabel={(option) => option.name}
+            getOptionLabel={(option) => option.userName}
             onChange={handlePatientChange}
             renderInput={(params) => (
               <TextField
@@ -107,7 +107,7 @@ const AddAppointment = () => {
           />
           <Autocomplete
             options={doctors}
-            getOptionLabel={(option) => option.name}
+            getOptionLabel={(option) => option.userName}
             onChange={handleDoctorChange}
             renderInput={(params) => (
               <TextField
