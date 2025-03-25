@@ -1,8 +1,8 @@
 import React from 'react';
-import RegisterForm from '../../components/auth/RegisterForm';
+import Register from '../../components/homepage/Register';
 
 const RegisterPage = ({ handleError }) => {
-  return <RegisterForm handleError={handleError} />;
-};
-
+  return ( Register({ handleError }) );
+}
+    
 export default RegisterPage;

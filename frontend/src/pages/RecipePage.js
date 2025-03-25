@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box } from '@mui/material';
-import Sidebar from '../components/doctorcomponents/Sidebar';
+import Sidebar from '../components/doctorcomponents/sidebar';
 import Header from '../components/doctorcomponents/Header';
 import RecipeForm from '../components/doctorcomponents/Recipeform';
 
