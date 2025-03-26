@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, MenuItem, Alert } from '@mui/material';
-import { getCustomerById, updateCustomer } from '../../../api/customerApi';
+import { getActivityById, updateActivity } from '../../../api/ActivityApi';
 import Loading from '../../common/Loading';
 
 const stateMapping = {
@@ -9,7 +9,7 @@ const stateMapping = {
   0: 'Inactive'
 };
 
-const EditCustomer = () => {
+const EditActivity = () => {
   const router = useRouter();
   const { id } = router.query;
   const [formData, setFormData] = useState({});
@@ -26,10 +26,10 @@ const EditCustomer = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const data = await getCustomerById(id);
+      const data = await getActivityById(id);
       setFormData(data);
     } catch (error) {
-      setError('Error fetching customer data: ' + error.message);
+      setError('Error fetching Activity data: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -66,15 +66,15 @@ const EditCustomer = () => {
     setLoading(true);
     try {
       const updatedBy = user ? user.idUser : 'unknown';
-      const response = await updateCustomer({ ...formData, updatedBy });
+      const response = await updateActivity({ ...formData, updatedBy });
       if (response === 200) {
         setError('');
-        router.push('/catalogs/customers');
+        router.push('/catalogs/Activitys');
       } else {
-        setError('Error updating customer.');
+        setError('Error updating Activity.');
       }
     } catch (error) {
-      setError('Error updating customer: ' + error.message);
+      setError('Error updating Activity: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -89,7 +89,7 @@ const EditCustomer = () => {
       {loading ? <Loading /> :
         <Box sx={{ mt: 8 }}>
           <Typography variant="h4" component="h1" gutterBottom>
-            Edit Customer
+            Edit Activity
           </Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <TextField
@@ -170,4 +170,4 @@ const EditCustomer = () => {
   );
 };
 
-export default EditCustomer;
+export default EditActivity;

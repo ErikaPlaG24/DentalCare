@@ -12,7 +12,7 @@ export const createActivity = async (activityData) => {
 export const getActivities = async (page = 1, limit = 10) => {
   try {
     const response = await api.get('/activities', { params: { page, limit } });
-    return response.data;
+    return response.data.activities;
 
 } catch (error) {
     throw error;
