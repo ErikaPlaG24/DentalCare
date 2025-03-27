@@ -60,8 +60,12 @@ exports.getAppointments = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
     const appointments = await Appointment.find()
+    .populate('Id_Patient', 'userName email') // Incluye los campos necesarios del paciente
+      .populate('Id_Doctor', 'userName email')
       .skip((page - 1) * limit)
       .limit(parseInt(limit, 10));
+
+      console.log('Appointments:', appointments); // Verifica los datos aquí
 
     const totalAppointments = await Appointment.countDocuments();
 
@@ -109,6 +113,18 @@ exports.getAppointments = async (req, res) => {
  */
 exports.createAppointment = async (req, res) => {
   try {
+    const { Id_Doctor, Date_Appointment } = req.body;
+
+    // Verifica si ya existe una cita en la misma fecha y hora
+    const existingAppointment = await Appointment.findOne({
+      Id_Doctor,
+      Date_Appointment: new Date(Date_Appointment),
+    });
+
+    if (existingAppointment) {
+      return res.status(400).json({ message: 'This time slot is already taken.' });
+    }
+
     const appointment = new Appointment(req.body);
     await appointment.save();
     res.status(201).send(appointment);
@@ -336,6 +352,72 @@ exports.getAppointmentsByPatient = async (req, res) => {
     res.status(200).send(appointments);
   } catch (error) {
     res.status(500).send({ message: 'Error al obtener citas del paciente', error: error.message });
+  }
+};
+
+/**
+ * @swagger
+ * /appointments/unavailable-slots:
+ *   get:
+ *     summary: Obtiene los horarios no disponibles para un doctor en una fecha específica
+ *     tags: [Citas]
+ *     parameters:
+ *       - in: query
+ *         name: doctorId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: ID del doctor
+ *       - in: query
+ *         name: date
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: date
+ *         description: Fecha para la cual se quieren consultar los horarios no disponibles (formato YYYY-MM-DD)
+ *     responses:
+ *       200:
+ *         description: Lista de horarios no disponibles
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 unavailableSlots:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *                     format: date-time
+ *                   description: Lista de horarios no disponibles en formato ISO 8601
+ *       400:
+ *         description: Error en los parámetros de la solicitud
+ *       500:
+ *         description: Error al obtener los horarios no disponibles
+ */
+exports.getUnavailableSlots = async (req, res) => {
+  try {
+    const { doctorId, date } = req.query;
+
+    // Encuentra citas para el doctor en la fecha especificada
+    const appointments = await Appointment.find({
+      Id_Doctor: doctorId,
+      Date_Appointment: {
+        $gte: new Date(date).setHours(0, 0, 0, 0), // Inicio del día
+        $lt: new Date(date).setHours(23, 59, 59, 999), // Fin del día
+      },
+    });
+
+    // Extrae las horas ocupadas
+    const unavailableSlots = appointments.map((appointment) => {
+      const appointmentDate = new Date(appointment.Date_Appointment);
+      return appointmentDate.toISOString(); // Devuelve las horas ocupadas en formato ISO
+    });
+
+    res.status(200).json({ unavailableSlots });
+  } catch (error) {
+    console.error('Error fetching unavailable slots:', error);
+    res.status(500).json({ message: 'Error fetching unavailable slots', error });
   }
 };
 

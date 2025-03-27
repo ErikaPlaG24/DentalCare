@@ -63,3 +63,14 @@ export const getAppointmentsByPatient = async (patientId) => {
     throw error;
   }
 };
+
+export const getUnavailableSlots = async (doctorId, date) => {
+  try {
+    const response = await api.get(`/appointments/unavailable-slots`, {
+      params: { doctorId, date },
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
