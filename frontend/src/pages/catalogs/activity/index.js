@@ -1,4 +1,4 @@
-import ActivityList from '../../../components/catalogs/activities/ActivityList';
+import ActivityList from '../../../components/catalogs/activities/ActivitiesList';
 
 const ActivityListPage = () => {
   return <ActivityList />;

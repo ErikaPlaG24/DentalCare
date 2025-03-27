@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, MenuItem, Alert } from '@mui/material';
-import { addCustomer } from '../../../api/customerApi';
+import { addActivity } from '../../../api/ActivityApi';
 import Loading from '../../common/Loading';
 
 const stateMapping = {
@@ -9,7 +9,7 @@ const stateMapping = {
   0: 'Inactive'
 };
 
-const AddCustomer = () => {
+const AddActivity = () => {
   const router = useRouter();
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(false);
@@ -47,15 +47,15 @@ const AddCustomer = () => {
     setLoading(true);
     try {
       const createdBy = user ? user.idUser : 'unknown';
-      const status = await addCustomer({ ...formData, createdBy });
+      const status = await addActivity({ ...formData, createdBy });
       if (status === 200) {
         setError('');
-        router.push('/catalogs/customers');
+        router.push('/catalogs/Activitys');
       } else {
-        setError('Error adding customer.');
+        setError('Error adding Activity.');
       }
     } catch (error) {
-      setError('Error adding customer: ' + error.message);
+      setError('Error adding Activity: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -70,7 +70,7 @@ const AddCustomer = () => {
       {loading ? <Loading /> :
         <Box sx={{ mt: 8 }}>
           <Typography variant="h4" component="h1" gutterBottom>
-            Add New Customer
+            Add New Activity
           </Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <TextField
@@ -151,4 +151,4 @@ const AddCustomer = () => {
   );
 };
 
-export default AddCustomer;
+export default AddActivity;
