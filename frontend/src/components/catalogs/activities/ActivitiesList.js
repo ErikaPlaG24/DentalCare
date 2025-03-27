@@ -41,11 +41,11 @@ const ActivityList = () => {
   };
 
   const handleAdd = () => {
-    router.push('/catalogs/activities/add');
+    router.push('/catalogs/activity/add');
   };
 
   const handleEdit = (id) => {
-    router.push(`/catalogs/activities/edit/${id}`);
+    router.push(`/catalogs/activity/edit/${id}`);
   };
 
   const handleBack = () => {

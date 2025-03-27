@@ -1,8 +1,9 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, MenuItem, Alert } from '@mui/material';
-import { addActivity } from '../../../api/ActivityApi';
+import { createActivity } from '../../../services/activities';
 import Loading from '../../common/Loading';
+import { AuthContext } from '../../../context/authcontext';
 
 const stateMapping = {
   1: 'Active',
@@ -47,7 +48,7 @@ const AddActivity = () => {
     setLoading(true);
     try {
       const createdBy = user ? user.idUser : 'unknown';
-      const status = await addActivity({ ...formData, createdBy });
+      const status = await createActivity({ ...formData, createdBy });
       if (status === 200) {
         setError('');
         router.push('/catalogs/Activitys');
