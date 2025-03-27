@@ -19,10 +19,18 @@ const AddAppointment = () => {
   const [isFormValid, setIsFormValid] = useState(false);
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);
+  const [unavailableSlots, setUnavailableSlots] = useState([]);
+  const [availableTimes, setAvailableTimes] = useState([]);
 
   useEffect(() => {
     fetchAppointments();
   }, []);
+
+  useEffect(() => {
+    if (formData.Id_Doctor && formData.Date_Appointment) {
+      fetchUnavailableSlots();
+    }
+  }, [formData.Id_Doctor, formData.Date_Appointment]);
 
   const fetchAppointments = async () => {
     try {
@@ -34,6 +42,28 @@ const AddAppointment = () => {
     } catch (error) {
       console.error('Error fetching appointments:', error);
     }
+  };
+
+  const fetchUnavailableSlots = async () => {
+    try {
+      const date = formData.Date_Appointment.split('T')[0]; // Solo la fecha
+      const result = await getUnavailableSlots(formData.Id_Doctor, date);
+      setUnavailableSlots(result.unavailableSlots);
+      calculateAvailableTimes(result.unavailableSlots);
+    } catch (error) {
+      console.error('Error fetching unavailable slots:', error);
+    }
+  };
+
+  const calculateAvailableTimes = (unavailableSlots) => {
+    const allTimes = [
+      '08:00', '09:00', '10:00', '11:00', '12:00',
+      '13:00', '14:00', '15:00', '16:00', '17:00',
+    ];
+    const available = allTimes.filter(
+      (time) => !unavailableSlots.some((slot) => slot.includes(time))
+    );
+    setAvailableTimes(available);
   };
 
   const handleChange = (e) => {
@@ -121,16 +151,33 @@ const AddAppointment = () => {
             )}
           />
           <TextField
-            label="Date Appointment"
+            label="Date "
             name="Date_Appointment"
-            type="datetime-local"
+            type="date"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.Date_Appointment}
+            value={formData.Date_Appointment.split('T')[0] || ''}
             onChange={handleChange}
             required
           />
+          <TextField
+            label="Time"
+            name="Time_Appointment"
+            select
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            value={formData.Time_Appointment || ''}
+            onChange={(e) => setFormData({ ...formData, Time_Appointment: e.target.value })}
+            required
+          >
+            {availableTimes.map((time) => (
+              <MenuItem key={time} value={time}>
+                {time}
+              </MenuItem>
+            ))}
+            </TextField>
           <TextField
             label="Comments"
             name="Comments"
