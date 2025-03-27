@@ -13,9 +13,9 @@ const MyApp = ({ Component, pageProps }) => {
       <CssBaseline />
       <AuthProvider>
         <GlobalProvider>
-          <Layout>
+          
             <Component {...pageProps} />
-          </Layout>
+          
         </GlobalProvider>
       </AuthProvider>
     </ThemeProvider>

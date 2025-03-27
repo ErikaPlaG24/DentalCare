@@ -1,8 +1,9 @@
 import React from 'react';
-import LoginForm from '../../components/auth/LoginForm';
+import Login from '../../components/homepage/Login';
 
 const LoginPage = () => {
-  return <LoginForm />;
+  
+  return ( Login() );
 };
 
 export default LoginPage;
