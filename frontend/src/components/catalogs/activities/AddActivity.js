@@ -1,42 +1,68 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, MenuItem, Alert } from '@mui/material';
+import {jwtDecode} from 'jwt-decode'; // Asegúrate de instalar esta biblioteca: npm install jwt-decode
 import { createActivity } from '../../../services/activities';
 import Loading from '../../common/Loading';
-import { AuthContext } from '../../../context/authcontext';
 
 const stateMapping = {
-  1: 'Active',
-  0: 'Inactive'
+  pendiente: 'Pendiente',
+  completado: 'Completado',
+  atrasado: 'Atrasado',
+};
+
+// Función para obtener el valor de una cookie específica
+const getCookie = (name) => {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+  return null;
 };
 
 const AddActivity = () => {
   const router = useRouter();
-  const [formData, setFormData] = useState({});
+  const [formData, setFormData] = useState({
+    name: '',
+    state: 'pendiente', // Valor predeterminado
+    message: '',
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
+  const [userId, setUserId] = useState(null);
+
+  // Obtén el ID del usuario desde el token almacenado en las cookies
+  useEffect(() => {
+    const token = getCookie('token'); // Cambia 'token' por el nombre exacto de tu cookie
+    if (token) {
+      try {
+        const decodedToken = jwtDecode(token);
+        setUserId(decodedToken.userId); // Asegúrate de que el token tenga un campo "userId"
+      } catch (err) {
+        console.error('Error al decodificar el token:', err);
+        setError('Error al obtener el ID del usuario.');
+      }
+    } else {
+      setError('No se encontró un token en las cookies.');
+    }
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: name === 'state' ? Number(value) : value });
+    setFormData({ ...formData, [name]: value });
   };
 
   useEffect(() => {
-    const isValid = formData.name && formData.email && formData.phone && formData.address && formData.state !== undefined;
+    const isValid = formData.name && formData.state && formData.message;
     setIsFormValid(isValid);
   }, [formData]);
 
   const validateForm = () => {
-    if (!formData.name || !formData.email || !formData.phone || !formData.address || formData.state === undefined) {
-      setError('All fields are required.');
+    if (!formData.name || !formData.state || !formData.message) {
+      setError('Todos los campos son obligatorios.');
       return false;
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      setError('Invalid email format.');
-      return false;
-    }
+
     setError('');
     return true;
   };
@@ -47,20 +73,35 @@ const AddActivity = () => {
     }
     setLoading(true);
     try {
-      const createdBy = user ? user.idUser : 'unknown';
-      const status = await createActivity({ ...formData, createdBy });
-      if (status === 200) {
-        setError('');
-        router.push('/catalogs/Activitys');
-      } else {
-        setError('Error adding Activity.');
+      if (!userId) {
+        setError('El ID del usuario no está disponible.');
+        setLoading(false);
+        return;
       }
-    } catch (error) {
-      setError('Error adding Activity: ' + error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  
+      const formattedData = {
+        ...formData,
+        id_user: userId, // Usa el ID del usuario obtenido del token
+        status: formData.state, // Mapea el estado correctamente
+        create_date: new Date().toISOString(), // Genera la fecha de creación
+      };
+  
+      console.log('Datos enviados al backend:', formattedData); // Inspecciona los datos enviados
+  
+      // Realiza la solicitud al backend
+      await createActivity(formattedData);
+  
+  // Redirige al usuario directamente
+  router.push('/catalogs/Activitys');
+} catch (error) {
+  console.error('Error al agregar la actividad:', error.response?.data || error.message);
+  setError('Error al agregar la actividad: ' + (error.response?.data?.message || error.message));
+} finally {
+  setLoading(false);
+}
+};
+
+
 
   const handleBack = () => {
     router.back();
@@ -68,14 +109,16 @@ const AddActivity = () => {
 
   return (
     <Container maxWidth="sm">
-      {loading ? <Loading /> :
+      {loading ? (
+        <Loading />
+      ) : (
         <Box sx={{ mt: 8 }}>
           <Typography variant="h4" component="h1" gutterBottom>
-            Add New Activity
+            Agregar Nueva Actividad
           </Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <TextField
-            label="Name"
+            label="Nombre"
             name="name"
             variant="outlined"
             fullWidth
@@ -85,37 +128,7 @@ const AddActivity = () => {
             required
           />
           <TextField
-            label="Email"
-            name="email"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.email || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Phone"
-            name="phone"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.phone || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Address"
-            name="address"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.address || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="State"
+            label="Estado"
             name="state"
             select
             variant="outlined"
@@ -132,22 +145,22 @@ const AddActivity = () => {
             ))}
           </TextField>
           <TextField
-            label="Notes"
-            name="notes"
+            label="Mensaje"
+            name="message"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.notes || ''}
+            value={formData.message || ''}
             onChange={handleChange}
           />
           <Button variant="contained" color="primary" onClick={handleAdd} disabled={!isFormValid || loading} sx={{ mt: 2 }}>
-            Add
+            Agregar
           </Button>
           <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
-            Back
+            Regresar
           </Button>
         </Box>
-      }
+      )}
     </Container>
   );
 };

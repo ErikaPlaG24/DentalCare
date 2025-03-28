@@ -57,14 +57,7 @@ const ActivitySchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  create_date: {
-    type: Date,
-    required: true
-  },
-  deadline: {
-    type: Date,
-    required: false
-  },
+
   message: {
     type: String,
     required: false

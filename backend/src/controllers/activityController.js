@@ -40,12 +40,6 @@ const Activity = require('../models/activity');
  *                         type: string
  *                       name:
  *                         type: string
- *                       create_date:
- *                         type: string
- *                         format: date
- *                       deadline:
- *                         type: string
- *                         format: date
  *                       message:
  *                         type: string
  *                       status:
@@ -92,12 +86,6 @@ exports.getActivities = async (req, res, next) => {
  *                 type: string
  *               name:
  *                 type: string
- *               create_date:
- *                 type: string
- *                 format: date-time
- *               deadline:
- *                 type: string
- *                 format: date-time
  *               message:
  *                 type: string
  *               status:
@@ -111,17 +99,15 @@ exports.getActivities = async (req, res, next) => {
  */
 exports.createActivity = async (req, res) => {
   try {
-    const { id_user, name, create_date, deadline, message, status } = req.body;
+    const { id_user, name, message, status } = req.body;
 
-    if (!id_user || !name || !create_date || !message || !status) {
+    if (!id_user || !name || !message || !status) {
       return res.status(400).send({ message: 'Faltan campos requeridos' });
     }
 
     const activity = new Activity({
       id_user,
       name,
-      create_date,
-      deadline,
       message,
       status
     });
@@ -156,12 +142,6 @@ exports.createActivity = async (req, res) => {
  *                 type: string
  *               name:
  *                 type: string
- *               create_date:
- *                 type: string
- *                 format: date-time
- *               deadline:
- *                 type: string
- *                 format: date-time
  *               message:
  *                 type: string
  *               status:

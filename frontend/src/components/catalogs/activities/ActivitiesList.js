@@ -70,8 +70,8 @@ const ActivityList = () => {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Id user</TableCell>
                 <TableCell>Name</TableCell>
+                <TableCell>Id user</TableCell>
                 <TableCell>Date</TableCell>
                 <TableCell>Deadline</TableCell>
                 <TableCell>Message</TableCell>

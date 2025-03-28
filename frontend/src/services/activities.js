@@ -28,9 +28,9 @@ export const getActivityById = async (activityId) => {
     }
   };
 
-export const updateActivity = async (activityId, activityData) => {
+  export const updateActivity = async (activityId, activityData) => {
     try {
-      const response = await api.put(`/users/${activityId}`, activityData);
+      const response = await api.put(`/activities/${activityId}`, activityData); // Cambiado de /users a /activities
       return response.data;
     } catch (error) {
       throw error;
