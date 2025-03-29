@@ -30,9 +30,8 @@ const PrescriptionsList = () => {
     setLoading(true);
     try {
       const result = await getPrescriptions();
-      console.log('Prescriptions:', result); // Verifica la estructura aquí
-  
-      // Si las prescripciones están dentro de una propiedad, accede a ella
+      console.log('Prescriptions:', result);
+
       const prescriptionsArray = Array.isArray(result) ? result : result.prescriptions || [];
       setPrescriptions(prescriptionsArray);
     } catch (error) {
@@ -91,44 +90,49 @@ const PrescriptionsList = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-  {prescriptions && prescriptions.length > 0 ? (
-    prescriptions.map((prescription) => {
-      console.log('Prescription:', prescription); // Verifica la estructura aquí
-      return (
-        <TableRow key={prescription._id}>
-          <TableCell>
-            <IconButton
-              color="primary"
-              onClick={() => handleEdit(prescription._id)}
-              sx={{ mr: 1 }}
-            >
-              <EditIcon />
-            </IconButton>
-            <IconButton
-              color="error"
-              onClick={() => handleDelete(prescription._id)}
-            >
-              <DeleteIcon />
-            </IconButton>
-          </TableCell>
-          <TableCell>{prescription.Patient || 'N/A'}</TableCell>
-          <TableCell>{prescription.Age || 'N/A'}</TableCell>
-          <TableCell>{prescription.Medicine || 'N/A'}</TableCell>
-          <TableCell>{prescription.Prescription || 'N/A'}</TableCell>
-          <TableCell>
-            {prescription.Date_Issue ? new Date(prescription.Date_Issue).toLocaleDateString() : 'N/A'}
-          </TableCell>
-        </TableRow>
-      );
-    })
-  ) : (
-    <TableRow>
-      <TableCell colSpan={7} align="center">
-        No prescriptions found.
-      </TableCell>
-    </TableRow>
-  )}
-</TableBody>
+              {prescriptions && prescriptions.length > 0 ? (
+                prescriptions.map((prescription) => {
+                  console.log('Prescription:', prescription);
+                  return (
+                    <TableRow key={prescription._id}>
+                      <TableCell>
+                        <IconButton
+                          color="primary"
+                          onClick={() => handleEdit(prescription._id)}
+                          sx={{ mr: 1 }}
+                        >
+                          <EditIcon />
+                        </IconButton>
+                        <IconButton
+                          color="error"
+                          onClick={() => handleDelete(prescription._id)}
+                        >
+                          <DeleteIcon />
+                        </IconButton>
+                      </TableCell>
+                      <TableCell>{prescription.Patient || 'N/A'}</TableCell>
+                      <TableCell>{prescription.Age || 'N/A'}</TableCell>
+                      <TableCell>{prescription.Medicine || 'N/A'}</TableCell>
+                      <TableCell>{prescription.Dosage || 'N/A'}</TableCell>
+                      <TableCell sx={{ whiteSpace: 'normal', wordWrap: 'break-word' }}>
+                        {prescription.Prescription || 'N/A'}
+                      </TableCell>
+                      <TableCell>
+                        {prescription.Date_Issue
+                          ? new Date(prescription.Date_Issue).toLocaleDateString()
+                          : 'N/A'}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} align="center">
+                    No prescriptions found.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
           </Table>
         </TableContainer>
       )}
