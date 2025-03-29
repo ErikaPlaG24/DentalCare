@@ -82,9 +82,9 @@ const PrescriptionsList = () => {
               <TableRow>
                 <TableCell>Actions</TableCell>
                 <TableCell>Patient</TableCell>
+                <TableCell>Age</TableCell>
                 <TableCell>Doctor</TableCell>
                 <TableCell>Medication</TableCell>
-                <TableCell>Dosage</TableCell>
                 <TableCell>Instructions</TableCell>
                 <TableCell>Date</TableCell>
               </TableRow>
@@ -112,8 +112,8 @@ const PrescriptionsList = () => {
                       </TableCell>
                       <TableCell>{prescription.Patient || 'N/A'}</TableCell>
                       <TableCell>{prescription.Age || 'N/A'}</TableCell>
+                      <TableCell>{prescription.Doctor || 'N/A'}</TableCell>
                       <TableCell>{prescription.Medicine || 'N/A'}</TableCell>
-                      <TableCell>{prescription.Dosage || 'N/A'}</TableCell>
                       <TableCell sx={{ whiteSpace: 'normal', wordWrap: 'break-word' }}>
                         {prescription.Prescription || 'N/A'}
                       </TableCell>
