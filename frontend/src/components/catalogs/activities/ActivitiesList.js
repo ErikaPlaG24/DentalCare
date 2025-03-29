@@ -6,8 +6,9 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { getActivities, deleteActivity } from '../../../services/activities';
 
 const stateMapping = {
-  1: 'Active',
-  0: 'Inactive'
+  pendiente: 'Pendiente',
+  completado: 'Completado',
+  atrasado: 'Atrasado',
 };
 
 const ActivityList = () => {
@@ -31,14 +32,21 @@ const ActivityList = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    try {
-      await deleteActivity(id);
-      fetchData();
-    } catch (error) {
-      console.error('Error deleting activity:', error);
+  const handleDelete = (activityId) => {
+    console.log('ID de actividad:', activityId);  // Verifica el valor de activityId
+    if (activityId) {
+      axios.delete(`/api/activities/${activityId}`)
+        .then(response => {
+          console.log(response.data);
+        })
+        .catch(error => {
+          console.error('Error al eliminar la actividad:', error);
+        });
+    } else {
+      console.error('ID de actividad no válido');
     }
   };
+  
 
   const handleAdd = () => {
     router.push('/catalogs/activity/add');
