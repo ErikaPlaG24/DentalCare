@@ -22,6 +22,7 @@ const EditActivity = () => {
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
 
+  // Este useEffect se asegura de que el ID esté disponible antes de realizar la solicitud
   useEffect(() => {
     if (router.isReady && id) {
       fetchActivityData();
@@ -32,25 +33,25 @@ const EditActivity = () => {
     }
   }, [router.isReady, id]);
 
-const fetchActivityData = async () => {
-  if (!id) {
-    setError('El ID de la actividad no está disponible.');
-    console.error('El ID de la actividad es undefined.');
-    return;
-  }
+  const fetchActivityData = async () => {
+    if (!id) {
+      setError('El ID de la actividad no está disponible.');
+      console.error('El ID de la actividad es undefined.');
+      return;
+    }
 
-  setLoading(true);
-  try {
-    console.log('ID enviado al backend:', id); // Inspecciona el ID
-    const data = await getActivityById(id); // Obtén los datos de la actividad por ID
-    setFormData(data);
-  } catch (error) {
-    console.error('Error al obtener los datos de la actividad:', error.response?.data || error.message);
-    setError('Error al obtener los datos de la actividad: ' + (error.response?.data?.message || error.message));
-  } finally {
-    setLoading(false);
-  }
-};
+    setLoading(true);
+    try {
+      console.log('ID enviado al backend:', id); // Inspecciona el ID
+      const data = await getActivityById(id); // Obtén los datos de la actividad por ID
+      setFormData(data);
+    } catch (error) {
+      console.error('Error al obtener los datos de la actividad:', error.response?.data || error.message);
+      setError('Error al obtener los datos de la actividad: ' + (error.response?.data?.message || error.message));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -85,7 +86,7 @@ const fetchActivityData = async () => {
       console.log('Datos enviados al backend:', updatedData); // Inspecciona los datos enviados
 
       await updateActivity(id, updatedData); // Actualiza la actividad por ID
-      router.push('/catalogs/Activitys'); // Redirige al usuario
+      router.push('/catalogs/activity'); // Redirige al usuario
     } catch (error) {
       console.error('Error al actualizar la actividad:', error.response?.data || error.message);
       setError('Error al actualizar la actividad: ' + (error.response?.data?.message || error.message));
@@ -97,7 +98,6 @@ const fetchActivityData = async () => {
   const handleBack = () => {
     router.back();
   };
-  
 
   return (
     <Container maxWidth="sm">

@@ -92,7 +92,7 @@ const AddActivity = () => {
       await createActivity(formattedData);
   
   // Redirige al usuario directamente
-  router.push('/catalogs/Activitys');
+  router.push('/catalogs/activity');
 } catch (error) {
   console.error('Error al agregar la actividad:', error.response?.data || error.message);
   setError('Error al agregar la actividad: ' + (error.response?.data?.message || error.message));

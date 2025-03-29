@@ -13,18 +13,16 @@ const stateMapping = {
 
 const ActivityList = () => {
   const router = useRouter();
-  const [activities, setActivities] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [activities, setActivities] = useState([]); // Estado para almacenar las actividades
+  const [loading, setLoading] = useState(true); // Estado para manejar el estado de carga
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
+  // Función para obtener las actividades desde el backend
   const fetchData = async () => {
     setLoading(true);
     try {
-      const result = await getActivities();
-      setActivities(result);
+      const result = await getActivities(); // Llama a la API para obtener las actividades
+      console.log('Actividades obtenidas:', result); // Verifica los datos obtenidos
+      setActivities(result); // Almacena las actividades en el estado
     } catch (error) {
       console.error('Error fetching activities:', error);
     } finally {
@@ -32,30 +30,37 @@ const ActivityList = () => {
     }
   };
 
-  const handleDelete = (activityId) => {
-    console.log('ID de actividad:', activityId);  // Verifica el valor de activityId
-    if (activityId) {
-      axios.delete(`/api/activities/${activityId}`)
-        .then(response => {
-          console.log(response.data);
-        })
-        .catch(error => {
-          console.error('Error al eliminar la actividad:', error);
-        });
-    } else {
-      console.error('ID de actividad no válido');
-    }
-  };
-  
+  // useEffect para cargar las actividades al montar el componente
+  useEffect(() => {
+    fetchData();
+  }, []);
 
-  const handleAdd = () => {
-    router.push('/catalogs/activity/add');
-  };
-
+  // Función para manejar la redirección a la página de edición
   const handleEdit = (id) => {
     router.push(`/catalogs/activity/edit/${id}`);
   };
 
+  // Función para manejar la eliminación de una actividad
+  const handleDelete = async (activityId) => {
+    console.log('ID de actividad:', activityId); // Verifica el ID de la actividad
+    if (activityId) {
+      try {
+        await deleteActivity(activityId); // Llama a la API para eliminar la actividad
+        fetchData(); // Recarga la lista de actividades después de eliminar
+      } catch (error) {
+        console.error('Error al eliminar la actividad:', error);
+      }
+    } else {
+      console.error('ID de actividad no válido');
+    }
+  };
+
+  // Función para redirigir a la página de agregar actividad
+  const handleAdd = () => {
+    router.push('/catalogs/activity/add');
+  };
+
+  // Función para regresar a la página anterior
   const handleBack = () => {
     router.back();
   };
@@ -78,8 +83,9 @@ const ActivityList = () => {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Name</TableCell>
+                <TableCell>Actions</TableCell>
                 <TableCell>Id user</TableCell>
+                <TableCell>Name</TableCell>
                 <TableCell>Date</TableCell>
                 <TableCell>Deadline</TableCell>
                 <TableCell>Message</TableCell>
@@ -87,13 +93,20 @@ const ActivityList = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {activities.map((activity) => (
-                <TableRow key={activity.idActivity}>
+                         {activities.map((activity) => (
+                <TableRow key={activity._id}>
                   <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(activity.idActivity)} sx={{ mr: 1 }}>
+                    <IconButton
+                      color="primary"
+                      onClick={() => handleEdit(activity._id)} // Usa _id en lugar de idActivity
+                      sx={{ mr: 1 }}
+                    >
                       <EditIcon />
                     </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(activity.idActivity)}>
+                    <IconButton
+                      color="error"
+                      onClick={() => handleDelete(activity._id)} // Usa _id en lugar de idActivity
+                    >
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>
