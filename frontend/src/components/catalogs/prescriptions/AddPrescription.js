@@ -28,7 +28,7 @@ const AddPrescription = () => {
 
   const fetchPatientsAndDoctors = async () => {
     try {
-      const patientsResult = await getPatients(); // Cambia esto si tienes un servicio específico para pacientes
+      const patientsResult = await getPatients();
       setPatients(patientsResult);
     } catch (error) {
       console.error('Error fetching patients:', error);
@@ -36,48 +36,39 @@ const AddPrescription = () => {
     }
   };
 
-  
-const fetchAppointmentByPatientId = async (patientId) => {
-  try {
-    // Llama al servicio para obtener la cita asociada al paciente
-    const appointment = await getAppointmentsByPatient (patientId);
+  const fetchAppointmentByPatientId = async (patientId) => {
+    try {
+      const appointment = await getAppointmentsByPatient(patientId);
+      setFormData((prevFormData) => ({
+        ...prevFormData,
+        Id_Appointment: appointment.id,
+      }));
+    } catch (error) {
+      console.error('Error fetching appointment:', error);
+      setError('Error fetching appointment.');
+    }
+  };
 
-    // Actualiza el estado con el ID de la cita
-    setFormData((prevFormData) => ({
-      ...prevFormData,
-      Id_Appointment: appointment.id, // Asegúrate de que `appointment.id` sea el campo correcto
-    }));
-  } catch (error) {
-    console.error('Error fetching appointment:', error);
-    setError('Error fetching appointment.');
-  }
-};
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
 
-   const handlePatientChange = async (event, value) => {
+  const handlePatientChange = async (event, value) => {
     if (value) {
       try {
-        // Actualiza el ID del paciente en el estado
         setFormData({ ...formData, patientId: value.id });
-  
-        // Llama al servicio para obtener la cita asociada al paciente
         const appointment = await getAppointmentsByPatient(value.id);
-  
-        // Actualiza el estado con el ID de la cita
         setFormData((prevFormData) => ({
           ...prevFormData,
           patientId: value.id,
-          Id_Appointment: appointment.id, // Asegúrate de que `appointment.id` sea el campo correcto
+          Id_Appointment: appointment.id,
         }));
       } catch (error) {
         console.error('Error fetching appointment:', error);
         setError('Error fetching appointment.');
       }
     } else {
-      // Limpia los campos relacionados si no hay un paciente seleccionado
       setFormData({ ...formData, patientId: '', Id_Appointment: '' });
     }
   };
@@ -142,19 +133,19 @@ const fetchAppointmentByPatientId = async (patientId) => {
           </Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <TextField
-  label="Date"
-  name="date"
-  type="date"
-  variant="outlined"
-  fullWidth
-  margin="normal"
-  value={formData.date || ''}
-  onChange={handleChange}
-  required
-  InputLabelProps={{
-    shrink: true,
-  }}
-/>
+            label="Date"
+            name="date"
+            type="date"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            value={formData.date || ''}
+            onChange={handleChange}
+            required
+            InputLabelProps={{
+              shrink: true,
+            }}
+          />
           <Autocomplete
             options={patients}
             getOptionLabel={(option) => option.userName}
@@ -170,38 +161,45 @@ const fetchAppointmentByPatientId = async (patientId) => {
               />
             )}
           />
-              <TextField
-                label="Age"
-                name="age"
-               type="number"
-               variant="outlined"
-  fullWidth
-  margin="normal"
-  value={formData.age || ''}
-  onChange={handleChange}
-  required
-/>
-<TextField
-  label="Medicine"
-  name="medicine"
-  variant="outlined"
-  fullWidth
-  margin="normal"
-  value={formData.medicine || ''}
-  onChange={handleChange}
-  required
-/>
-<TextField
-  label="Prescription"
-  name="prescription"
-  variant="outlined"
-  fullWidth
-  margin="normal"
-  value={formData.prescription || ''}
-  onChange={handleChange}
-  required
-/>
-            <TextField
+          <TextField
+            label="Age"
+            name="age"
+            type="number"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            value={formData.age || ''}
+            onChange={(e) => {
+              const value = parseInt(e.target.value, 10);
+              if (value >= 0 && value <= 120) {
+                setFormData({ ...formData, age: value });
+              } else if (e.target.value === '') {
+                setFormData({ ...formData, age: '' });
+              }
+            }}
+            required
+          />
+          <TextField
+            label="Medicine"
+            name="medicine"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            value={formData.medicine || ''}
+            onChange={handleChange}
+            required
+          />
+          <TextField
+            label="Prescription"
+            name="prescription"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            value={formData.prescription || ''}
+            onChange={handleChange}
+            required
+          />
+          <TextField
             label="Appointment ID"
             name="Id_Appointment"
             variant="outlined"
@@ -213,12 +211,12 @@ const fetchAppointmentByPatientId = async (patientId) => {
           />
           <Button
             variant="contained"
-            color={isFormValid ? 'success' : 'primary'      } // Cambia a verde si es válido
+            color={isFormValid ? 'success' : 'primary'}
             onClick={handleAdd}
             disabled={!isFormValid || loading}
             sx={{ mt: 2 }}
           >
-          Add
+            Add
           </Button>
           <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
             Back
