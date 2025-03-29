@@ -1,13 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { Container, Typography, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton } from '@mui/material';
+import {
+  Container,
+  Typography,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  IconButton,
+} from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { getAllContacts, deleteContact } from '../../../api/contactApi';
+import { getPrescriptions, deletePrescription } from '../../../services/prescription';
 
-const ContactList = () => {
+const PrescriptionsList = () => {
   const router = useRouter();
-  const [contacts, setContacts] = useState([]);
+  const [prescriptions, setPrescriptions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -17,10 +29,10 @@ const ContactList = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const result = await getAllContacts();
-      setContacts(result);
+      const result = await getPrescriptions();
+      setPrescriptions(result);
     } catch (error) {
-      console.error('Error fetching contacts:', error);
+      console.error('Error fetching prescriptions:', error);
     } finally {
       setLoading(false);
     }
@@ -28,19 +40,19 @@ const ContactList = () => {
 
   const handleDelete = async (id) => {
     try {
-      await deleteContact(id);
+      await deletePrescription(id);
       fetchData();
     } catch (error) {
-      console.error('Error deleting contact:', error);
+      console.error('Error deleting prescription:', error);
     }
   };
 
   const handleAdd = () => {
-    router.push('/catalogs/contacts/add');
+    router.push('/catalogs/prescription/add');
   };
 
   const handleEdit = (id) => {
-    router.push(`/catalogs/contacts/edit/${id}`);
+    router.push(`/catalogs/prescriptions/edit/${id}`);
   };
 
   const handleBack = () => {
@@ -50,10 +62,10 @@ const ContactList = () => {
   return (
     <Container>
       <Typography variant="h4" component="h1" gutterBottom>
-        Contacts
+        Prescriptions
       </Typography>
       <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
-        Add New Contact
+        Add New Prescription
       </Button>
       <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mb: 2, ml: 2 }}>
         Back
@@ -66,29 +78,38 @@ const ContactList = () => {
             <TableHead>
               <TableRow>
                 <TableCell>Actions</TableCell>
-                <TableCell>Name</TableCell>
-                <TableCell>Position</TableCell>
-                <TableCell>Email</TableCell>
-                <TableCell>Phone</TableCell>
-                <TableCell>Notes</TableCell>
+                <TableCell>Patient</TableCell>
+                <TableCell>Doctor</TableCell>
+                <TableCell>Medication</TableCell>
+                <TableCell>Dosage</TableCell>
+                <TableCell>Instructions</TableCell>
+                <TableCell>Date</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {contacts.map((contact) => (
-                <TableRow key={contact.idContact}>
+              {prescriptions && prescriptions.length>0 && prescriptions.map((prescription) => (
+                <TableRow key={prescription.id}>
                   <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(contact.idContact)} sx={{ mr: 1 }}>
+                    <IconButton
+                      color="primary"
+                      onClick={() => handleEdit(prescription.id)}
+                      sx={{ mr: 1 }}
+                    >
                       <EditIcon />
                     </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(contact.idContact)}>
+                    <IconButton
+                      color="error"
+                      onClick={() => handleDelete(prescription.id)}
+                    >
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>
-                  <TableCell>{contact.name}</TableCell>
-                  <TableCell>{contact.position}</TableCell>
-                  <TableCell>{contact.email}</TableCell>
-                  <TableCell>{contact.phone}</TableCell>
-                  <TableCell>{contact.notes}</TableCell>
+                  <TableCell>{prescription.date}</TableCell>
+                  <TableCell>{prescription.user}</TableCell>
+                  <TableCell>{prescription.age}</TableCell>
+                  <TableCell>{prescription.dosage}</TableCell>
+                  <TableCell>{prescription.instructions}</TableCell>
+                  <TableCell>{new Date(prescription.date).toLocaleDateString()}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -99,4 +120,4 @@ const ContactList = () => {
   );
 };
 
-export default ContactList;
+export default PrescriptionsList;
