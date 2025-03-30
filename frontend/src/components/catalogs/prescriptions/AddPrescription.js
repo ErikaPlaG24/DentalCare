@@ -63,6 +63,7 @@ const AddPrescription = () => {
 
   const handlePatientChange = async (event, value) => {
     if (value) {
+      console.log('Selected patient:', value); 
       setFormData({ ...formData, patientId: value._id });
       await fetchAppointmentsByPatient(value._id);
     } else {
@@ -143,10 +144,15 @@ const AddPrescription = () => {
               shrink: true,
             }}
           />
-          <Autocomplete
+                   <Autocomplete
             options={patients}
-            getOptionLabel={(option) => option.userName}
+            getOptionLabel={(option) => option.userName || ''}
             onChange={handlePatientChange}
+            renderOption={(props, option) => (
+              <li {...props} key={option._id}> {/* Usa _id como clave única */}
+                {option.userName}
+              </li>
+            )}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -158,10 +164,15 @@ const AddPrescription = () => {
               />
             )}
           />
-          <Autocomplete
+                    <Autocomplete
             options={appointments}
             getOptionLabel={(option) => `${option.Date_Appointment} - ${option.Appointment_status}`}
             onChange={handleAppointmentChange}
+            renderOption={(props, option) => (
+              <li {...props} key={option._id}> {/* Usa _id como clave única */}
+                {`${option.Date_Appointment} - ${option.Appointment_status}`}
+              </li>
+            )}
             renderInput={(params) => (
               <TextField
                 {...params}
