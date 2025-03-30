@@ -49,13 +49,16 @@ router.get('/appointments/patient/:id', [
   param('id').isMongoId().withMessage('Invalid user ID'),
 ], validate, authMiddleware, appointmentController.getAppointmentsByPatient);
 
-router.get('/unavailableSlots', [
-  query('doctorId')
+router.get('/availableSlots', [
+  query('Id_Doctor')
     .notEmpty().withMessage('El ID del doctor es necesario')
     .isMongoId().withMessage('ID de doctor inválido'),
-  query('date')
+  query('Date_Appointment')
     .notEmpty().withMessage('La fecha es necesaria')
     .isISO8601().withMessage('Formato de fecha inválido'),
-], validate, authMiddleware, appointmentController.getUnavailableSlots);
+], (req, res, next) => {
+  console.log('Query Params:', req.query); // Depuración
+  next();
+}, validate, authMiddleware, appointmentController.getAvailableSlots);
 
 module.exports = router;

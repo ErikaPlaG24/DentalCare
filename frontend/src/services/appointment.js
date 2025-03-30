@@ -64,13 +64,14 @@ export const getAppointmentsByPatient = async (patientId) => {
   }
 };
 
-export const getUnavailableSlots = async (doctorId, date) => {
+export const getAvailableSlots = async (doctorId, date) => {
   try {
-    const response = await api.get(`/appointments/unavailable-slots`, {
-      params: { doctorId, date },
+    const response = await api.get('/availableSlots', {
+      params: { Id_Doctor: doctorId, Date_Appointment: date },
     });
     return response.data;
   } catch (error) {
+    console.error('Error fetching available slots:', error);
     throw error;
   }
 };

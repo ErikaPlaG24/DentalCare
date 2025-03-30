@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { Container, TextField, Button, Typography, Box, Alert, Autocomplete } from '@mui/material';
-import { addAppointment, getAppointments } from '../../../services/appointment';
+import { Container, TextField, Button, Typography, Box, Alert, Autocomplete, MenuItem } from '@mui/material';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { addAppointment, getAvailableSlots } from '../../../services/appointment';
 import Loading from '../../common/Loading';
 import { getPatients, getDoctors } from '../../../services/users';
 
@@ -10,17 +12,17 @@ const AddAppointment = () => {
   const [formData, setFormData] = useState({
     Id_Patient: '',
     Id_Doctor: '',
-    Date_Appointment: '',
+    Date_Appointment: null,
+    Time_Appointment: '',
     Appointment_status: 'pendiente',
     Comments: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [isFormValid, setIsFormValid] = useState(false);
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);
-  const [unavailableSlots, setUnavailableSlots] = useState([]);
   const [availableTimes, setAvailableTimes] = useState([]);
+  const [selectedTimes, setSelectedTimes] = useState([]);
 
   useEffect(() => {
     fetchAppointments();
@@ -28,15 +30,14 @@ const AddAppointment = () => {
 
   useEffect(() => {
     if (formData.Id_Doctor && formData.Date_Appointment) {
-      fetchUnavailableSlots();
+      fetchAvailableSlots();
     }
   }, [formData.Id_Doctor, formData.Date_Appointment]);
 
   const fetchAppointments = async () => {
     try {
-      // Aquí puedes agregar funciones para obtener pacientes y doctores
-      const patientsResult = await getPatients(); // Cambia esto por la API real para obtener pacientes
-      const doctorsResult = await getDoctors(); // Cambia esto por la API real para obtener doctores
+      const patientsResult = await getPatients();
+      const doctorsResult = await getDoctors();
       setPatients(patientsResult);
       setDoctors(doctorsResult);
     } catch (error) {
@@ -44,26 +45,31 @@ const AddAppointment = () => {
     }
   };
 
-  const fetchUnavailableSlots = async () => {
+  const fetchAvailableSlots = async () => {
     try {
-      const date = formData.Date_Appointment.split('T')[0]; // Solo la fecha
-      const result = await getUnavailableSlots(formData.Id_Doctor, date);
-      setUnavailableSlots(result.unavailableSlots);
-      calculateAvailableTimes(result.unavailableSlots);
-    } catch (error) {
-      console.error('Error fetching unavailable slots:', error);
-    }
-  };
+      const date = formData.Date_Appointment.toISOString().split('T')[0];
+      const result = await getAvailableSlots(formData.Id_Doctor, date);
 
-  const calculateAvailableTimes = (unavailableSlots) => {
-    const allTimes = [
-      '08:00', '09:00', '10:00', '11:00', '12:00',
-      '13:00', '14:00', '15:00', '16:00', '17:00',
-    ];
-    const available = allTimes.filter(
-      (time) => !unavailableSlots.some((slot) => slot.includes(time))
-    );
-    setAvailableTimes(available);
+      const currentDate = new Date();
+      const isToday = formData.Date_Appointment.toDateString() === currentDate.toDateString();
+
+      // Filtra los horarios disponibles excluyendo los seleccionados previamente y horarios pasados
+      const filteredSlots = result.availableSlots.filter((slot) => {
+        if (selectedTimes.includes(slot)) return false; // Excluye horarios seleccionados previamente
+        if (isToday) {
+          const [hour, minute] = slot.split(':').map(Number);
+          const slotTime = new Date();
+          slotTime.setHours(hour, minute, 0, 0);
+          return slotTime > currentDate; // Excluye horarios pasados si es hoy
+        }
+        return true;
+      });
+
+      setAvailableTimes(filteredSlots || []); // Actualiza los horarios disponibles
+    } catch (error) {
+      console.error('Error fetching available slots:', error);
+      setAvailableTimes([]); // Limpia los horarios si hay un error
+    }
   };
 
   const handleChange = (e) => {
@@ -80,7 +86,7 @@ const AddAppointment = () => {
   };
 
   const validateForm = () => {
-    if (!formData.Id_Patient || !formData.Id_Doctor || !formData.Date_Appointment || !formData.Appointment_status) {
+    if (!formData.Id_Patient || !formData.Id_Doctor || !formData.Date_Appointment || !formData.Time_Appointment) {
       setError('All fields are required.');
       return false;
     }
@@ -94,15 +100,27 @@ const AddAppointment = () => {
     }
     setLoading(true);
     try {
-      const appointment = await addAppointment(formData);
+      const formattedDate = formData.Date_Appointment.toISOString().split('T')[0];
+      const appointmentData = {
+        ...formData,
+        Date_Appointment: `${formattedDate}T${formData.Time_Appointment}:00`, // Combina fecha y hora
+      };
+
+      const appointment = await addAppointment(appointmentData);
       if (appointment) {
+        setSelectedTimes([...selectedTimes, formData.Time_Appointment]); // Agrega el horario seleccionado
         setError('');
-        router.push('/catalogs/appointments');
+        await fetchAvailableSlots(); // Actualiza los horarios disponibles
+        router.push('/catalogs/appointments'); // Redirige al listado de citas
       } else {
         setError('Error adding appointment.');
       }
     } catch (error) {
-      setError('Error adding appointment: ' + error.message);
+      if (error.response && error.response.status === 400) {
+        setError('The selected time slot is already occupied.');
+      } else {
+        setError('Error adding appointment: ' + error.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -150,16 +168,15 @@ const AddAppointment = () => {
               />
             )}
           />
-          <TextField
-            label="Date "
-            name="Date_Appointment"
-            type="date"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Date_Appointment.split('T')[0] || ''}
-            onChange={handleChange}
-            required
+          <DatePicker
+            selected={formData.Date_Appointment}
+            onChange={(date) => setFormData({ ...formData, Date_Appointment: date })}
+            inline
+            filterDate={(date) => {
+              const day = date.getDay();
+              return day !== 0 && day !== 6; // Deshabilita domingos (0) y sábados (6)
+            }}
+            minDate={new Date()} // Deshabilita días pasados
           />
           <TextField
             label="Time"
@@ -172,12 +189,16 @@ const AddAppointment = () => {
             onChange={(e) => setFormData({ ...formData, Time_Appointment: e.target.value })}
             required
           >
-            {availableTimes.map((time) => (
-              <MenuItem key={time} value={time}>
-                {time}
-              </MenuItem>
-            ))}
-            </TextField>
+            {availableTimes.length > 0 ? (
+              availableTimes.map((time) => (
+                <MenuItem key={time} value={time}>
+                  {time}
+                </MenuItem>
+              ))
+            ) : (
+              <MenuItem disabled>No available times</MenuItem>
+            )}
+          </TextField>
           <TextField
             label="Comments"
             name="Comments"
