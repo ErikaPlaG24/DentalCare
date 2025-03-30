@@ -1,35 +1,53 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, MenuItem, Alert } from '@mui/material';
-import { getCustomerById, updateCustomer } from '../../../api/customerApi';
+import { getActivityById, updateActivity } from '../../../services/activities';
 import Loading from '../../common/Loading';
 
 const stateMapping = {
-  1: 'Active',
-  0: 'Inactive'
+  pendiente: 'Pendiente',
+  completado: 'Completado',
+  atrasado: 'Atrasado',
 };
 
-const EditCustomer = () => {
+const EditActivity = () => {
   const router = useRouter();
-  const { id } = router.query;
-  const [formData, setFormData] = useState({});
+  const { id } = router.query; // Obtén el ID de la actividad desde la URL
+  const [formData, setFormData] = useState({
+    name: '',
+    state: 'pendiente',
+    message: '',
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
 
+  // Este useEffect se asegura de que el ID esté disponible antes de realizar la solicitud
   useEffect(() => {
-    if (id) {
-      fetchData();
+    if (router.isReady && id) {
+      fetchActivityData();
+    } else if (!router.isReady) {
+      console.log('Esperando a que router.query esté listo...');
+    } else {
+      console.warn('El ID no está disponible en router.query.');
     }
-  }, [id]);
+  }, [router.isReady, id]);
 
-  const fetchData = async () => {
+  const fetchActivityData = async () => {
+    if (!id) {
+      setError('El ID de la actividad no está disponible.');
+      console.error('El ID de la actividad es undefined.');
+      return;
+    }
+
     setLoading(true);
     try {
-      const data = await getCustomerById(id);
+      console.log('ID enviado al backend:', id); // Inspecciona el ID
+      const data = await getActivityById(id); // Obtén los datos de la actividad por ID
       setFormData(data);
     } catch (error) {
-      setError('Error fetching customer data: ' + error.message);
+      console.error('Error al obtener los datos de la actividad:', error.response?.data || error.message);
+      setError('Error al obtener los datos de la actividad: ' + (error.response?.data?.message || error.message));
     } finally {
       setLoading(false);
     }
@@ -37,22 +55,17 @@ const EditCustomer = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: name === 'state' ? Number(value) : value });
+    setFormData({ ...formData, [name]: value });
   };
 
   useEffect(() => {
-    const isValid = formData.name && formData.email && formData.phone && formData.address && formData.state !== undefined;
+    const isValid = formData.name && formData.state && formData.message;
     setIsFormValid(isValid);
   }, [formData]);
 
   const validateForm = () => {
-    if (!formData.name || !formData.email || !formData.phone || !formData.address || formData.state === undefined) {
-      setError('All fields are required.');
-      return false;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      setError('Invalid email format.');
+    if (!formData.name || !formData.state || !formData.message) {
+      setError('Todos los campos son obligatorios.');
       return false;
     }
     setError('');
@@ -65,16 +78,18 @@ const EditCustomer = () => {
     }
     setLoading(true);
     try {
-      const updatedBy = user ? user.idUser : 'unknown';
-      const response = await updateCustomer({ ...formData, updatedBy });
-      if (response === 200) {
-        setError('');
-        router.push('/catalogs/customers');
-      } else {
-        setError('Error updating customer.');
-      }
+      const updatedData = {
+        ...formData,
+        update_date: new Date().toISOString(), // Agrega la fecha de actualización
+      };
+
+      console.log('Datos enviados al backend:', updatedData); // Inspecciona los datos enviados
+
+      await updateActivity(id, updatedData); // Actualiza la actividad por ID
+      router.push('/catalogs/activity'); // Redirige al usuario
     } catch (error) {
-      setError('Error updating customer: ' + error.message);
+      console.error('Error al actualizar la actividad:', error.response?.data || error.message);
+      setError('Error al actualizar la actividad: ' + (error.response?.data?.message || error.message));
     } finally {
       setLoading(false);
     }
@@ -86,14 +101,16 @@ const EditCustomer = () => {
 
   return (
     <Container maxWidth="sm">
-      {loading ? <Loading /> :
+      {loading ? (
+        <Loading />
+      ) : (
         <Box sx={{ mt: 8 }}>
           <Typography variant="h4" component="h1" gutterBottom>
-            Edit Customer
+            Editar Actividad
           </Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <TextField
-            label="Name"
+            label="Nombre"
             name="name"
             variant="outlined"
             fullWidth
@@ -103,37 +120,7 @@ const EditCustomer = () => {
             required
           />
           <TextField
-            label="Email"
-            name="email"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.email || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Phone"
-            name="phone"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.phone || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Address"
-            name="address"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.address || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="State"
+            label="Estado"
             name="state"
             select
             variant="outlined"
@@ -150,24 +137,35 @@ const EditCustomer = () => {
             ))}
           </TextField>
           <TextField
-            label="Notes"
-            name="notes"
+            label="Mensaje"
+            name="message"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.notes || ''}
+            value={formData.message || ''}
             onChange={handleChange}
           />
-          <Button variant="contained" color="primary" onClick={handleUpdate} disabled={!isFormValid || loading} sx={{ mt: 2 }}>
-            Update
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleUpdate}
+            disabled={!isFormValid || loading}
+            sx={{ mt: 2 }}
+          >
+            Actualizar
           </Button>
-          <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
-            Back
+          <Button
+            variant="outlined"
+            color="secondary"
+            onClick={handleBack}
+            sx={{ mt: 2, ml: 2 }}
+          >
+            Regresar
           </Button>
         </Box>
-      }
+      )}
     </Container>
   );
 };
 
-export default EditCustomer;
+export default EditActivity;

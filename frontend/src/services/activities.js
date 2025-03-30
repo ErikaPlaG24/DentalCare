@@ -12,7 +12,7 @@ export const createActivity = async (activityData) => {
 export const getActivities = async (page = 1, limit = 10) => {
   try {
     const response = await api.get('/activities', { params: { page, limit } });
-    return response.data;
+    return response.data.activities;
 
 } catch (error) {
     throw error;
@@ -28,9 +28,9 @@ export const getActivityById = async (activityId) => {
     }
   };
 
-export const updateActivity = async (activityId, activityData) => {
+  export const updateActivity = async (activityId, activityData) => {
     try {
-      const response = await api.put(`/users/${activityId}`, activityData);
+      const response = await api.put(`/activities/${activityId}`, activityData); // Cambiado de /users a /activities
       return response.data;
     } catch (error) {
       throw error;

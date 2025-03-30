@@ -2,6 +2,7 @@ import React from 'react';
 import { Container, Grid, Typography } from '@mui/material';
 import { useRouter } from 'next/router';
 import CatalogCard from '../components/catalog/CatalogCard';
+import { authMiddleware } from '../utils/auth';
 
 const catalogs = [
   { name: 'Appointments', path: 'appointments' },
@@ -32,5 +33,12 @@ const CatalogsPage = () => {
     </Container>
   );
 };
+/*export const getServerSideProps = authMiddleware(async (context) => {
+  const { req } = context;
+  const userId = req.user.Id_User;
 
+  return {
+    props: { userId },
+  };
+});*/
 export default CatalogsPage;

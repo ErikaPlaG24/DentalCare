@@ -65,7 +65,7 @@ const AddContact = () => {
       const status = await addContact({ ...formData, createdBy, created });
       if (status === 200) {
         setError('');
-        router.push('/catalogs/contacts');
+        router.push('/catalogs/activity');
       } else {
         setError('Error adding contact.');
       }

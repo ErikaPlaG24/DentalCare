@@ -18,6 +18,7 @@ const AppointmentsList = () => {
     setLoading(true);
     try {
       const result = await getAppointments();
+       console.log('Appointments Data:', result); // Verifica los datos aquí
       setAppointments(result);
     } catch (error) {
       console.error('Error fetching appointments:', error);
@@ -74,7 +75,12 @@ const AppointmentsList = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-  {appointments.map((appointment) => (
+  {appointments.map((appointment) =>{ 
+        const appointmentDate = new Date(appointment.Date_Appointment);
+        const date = appointmentDate.toLocaleDateString(); // Extrae la fecha
+        const time = appointmentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); 
+        return(
+    
     <TableRow key={appointment._id}>
       <TableCell>
         <IconButton color="primary" onClick={() => handleEdit(appointment._id)} sx={{ mr: 1 }}>
@@ -84,12 +90,14 @@ const AppointmentsList = () => {
           <DeleteIcon />
         </IconButton>
       </TableCell>
-      <TableCell>{appointment.Id_Patient?.email || 'No Patient Assigned'}</TableCell>
-      <TableCell>{appointment.Id_Doctor?.email || 'No Doctor Assigned'}</TableCell>
-      <TableCell>{new Date(appointment.Date_Appointment).toLocaleDateString()}</TableCell>
+      <TableCell>{appointment.Id_Patient?.userName || 'No Patient Assigned'}</TableCell>
+      <TableCell>{appointment.Id_Doctor?.userName || 'No Doctor Assigned'}</TableCell>
+      <TableCell>{date}</TableCell> {/* Muestra solo la fecha */}
+      <TableCell>{time}</TableCell>
       <TableCell>{appointment.Appointment_status}</TableCell>
     </TableRow>
-  ))}
+  );
+})}
 </TableBody>
           </Table>
         </TableContainer>
