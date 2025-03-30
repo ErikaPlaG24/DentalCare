@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, Alert, Autocomplete } from '@mui/material';
 import { getPrescriptions, addPrescription } from '../../../services/prescription';
@@ -14,19 +14,20 @@ const AddPrescription = () => {
     medication: '',
     dosage: '',
     instructions: '',
-    date: new Date().toISOString(),
+    date: new Date().toISOString().split('T')[0], // Fecha actual en formato YYYY-MM-DD
+    Id_Appointment: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
   const [patients, setPatients] = useState([]);
-  const [doctors, setDoctors] = useState([]);
+  const [appointments, setAppointments] = useState([]);
 
   useEffect(() => {
-    fetchPatientsAndDoctors();
+    fetchPatients();
   }, []);
 
-  const fetchPatientsAndDoctors = async () => {
+  const fetchPatients = async () => {
     try {
       const patientsResult = await getPatients();
       setPatients(patientsResult);
@@ -36,19 +37,25 @@ const AddPrescription = () => {
     }
   };
 
-  const fetchAppointmentByPatientId = async (patientId) => {
-    try {
-      const appointment = await getAppointmentsByPatient(patientId);
-      setFormData((prevFormData) => ({
-        ...prevFormData,
-        Id_Appointment: appointment.id,
-      }));
-    } catch (error) {
-      console.error('Error fetching appointment:', error);
-      setError('Error fetching appointment.');
-    }
-  };
+        const fetchAppointmentsByPatient = async (patientId) => {
+      try {
+        console.log('Patient ID:', patientId); // Verifica el ID aquí
+        const { message, appointments } = await getAppointmentsByPatient(patientId);
+        if (message) {
+          setError(message); // Muestra el mensaje de error si no hay citas
+        } else {
+          setError(''); // Limpia el mensaje de error si hay citas
+        }
+        setAppointments(appointments);
+      } catch (error) {
+        console.error('Error fetching appointments:', error); // Log del error
+        setError('Error fetching appointments.');
+      }
+    };
 
+
+
+    
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -56,25 +63,16 @@ const AddPrescription = () => {
 
   const handlePatientChange = async (event, value) => {
     if (value) {
-      try {
-        setFormData({ ...formData, patientId: value.id });
-        const appointment = await getAppointmentsByPatient(value.id);
-        setFormData((prevFormData) => ({
-          ...prevFormData,
-          patientId: value.id,
-          Id_Appointment: appointment.id,
-        }));
-      } catch (error) {
-        console.error('Error fetching appointment:', error);
-        setError('Error fetching appointment.');
-      }
+      setFormData({ ...formData, patientId: value._id });
+      await fetchAppointmentsByPatient(value._id);
     } else {
       setFormData({ ...formData, patientId: '', Id_Appointment: '' });
+      setAppointments([]);
     }
   };
 
-  const handleDoctorChange = (event, value) => {
-    setFormData({ ...formData, doctorId: value ? value.id : '' });
+  const handleAppointmentChange = (event, value) => {
+    setFormData({ ...formData, Id_Appointment: value ? value._id : '' });
   };
 
   useEffect(() => {
@@ -83,10 +81,9 @@ const AddPrescription = () => {
       formData.doctorId &&
       formData.medication &&
       formData.dosage &&
-      formData.instructions;
+      formData.instructions &&
+      formData.Id_Appointment;
     setIsFormValid(isValid);
-    console.log('Form Data:', formData);
-    console.log('Is Form Valid:', isValid);
   }, [formData]);
 
   const validateForm = () => {
@@ -161,51 +158,48 @@ const AddPrescription = () => {
               />
             )}
           />
-          <TextField
-            label="Age"
-            name="age"
-            type="number"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.age || ''}
-            onChange={(e) => {
-              const value = parseInt(e.target.value, 10);
-              if (value >= 0 && value <= 120) {
-                setFormData({ ...formData, age: value });
-              } else if (e.target.value === '') {
-                setFormData({ ...formData, age: '' });
-              }
-            }}
-            required
+          <Autocomplete
+            options={appointments}
+            getOptionLabel={(option) => `${option.Date_Appointment} - ${option.Appointment_status}`}
+            onChange={handleAppointmentChange}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Appointment"
+                variant="outlined"
+                fullWidth
+                margin="normal"
+                required
+              />
+            )}
           />
           <TextField
             label="Medicine"
-            name="medicine"
+            name="medication"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.medicine || ''}
+            value={formData.medication || ''}
             onChange={handleChange}
             required
           />
           <TextField
-            label="Prescription"
-            name="prescription"
+            label="Dosage"
+            name="dosage"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.prescription || ''}
+            value={formData.dosage || ''}
             onChange={handleChange}
             required
           />
           <TextField
-            label="Appointment ID"
-            name="Id_Appointment"
+            label="Instructions"
+            name="instructions"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.Id_Appointment || ''}
+            value={formData.instructions || ''}
             onChange={handleChange}
             required
           />
