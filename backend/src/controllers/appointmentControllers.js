@@ -359,7 +359,10 @@ exports.getAppointmentById = async (req, res) => {
  */
 exports.getAppointmentsByDoctor = async (req, res) => {
   try {
-    const appointments = await Appointment.find({ Id_Doctor: req.params.id }).populate('Id_Patient', 'name');
+    const appointments = await Appointment.find({ Id_Doctor: req.params.id })
+      .populate('Id_Patient', 'userName') // Incluye el campo userName del paciente
+      .populate('Id_Doctor', 'userName'); // Incluye el campo userName del doctor
+
     if (appointments.length === 0) {
       return res.status(404).send({ message: 'No se encontraron citas para este doctor' });
     }
@@ -412,10 +415,12 @@ exports.getAppointmentsByDoctor = async (req, res) => {
  */
 exports.getAppointmentsByPatient = async (req, res) => {
   try {
-    const appointments = await Appointment.find({ Id_Patient: req.params.id });
-    console.log('Appointments found:', appointments); // Verifica las fechas aquí
-    if (!appointments || appointments.length === 0) {
-      return res.status(200).send([]);
+    const appointments = await Appointment.find({ Id_Patient: req.params.id })
+      .populate('Id_Doctor', 'userName') // Incluye el campo userName del doctor
+      .populate('Id_Patient', 'userName'); // Incluye el campo userName del paciente
+
+    if (appointments.length === 0) {
+      return res.status(404).send({ message: 'No se encontraron citas para este paciente' });
     }
     res.status(200).send(appointments);
   } catch (error) {
