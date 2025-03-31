@@ -24,12 +24,6 @@ const Schema = mongoose.Schema;
  *         name:
  *           type: string
  *           description: The name of the activity
- *         create_date:
- *           type: string
- *           description: The creation date of the activity
- *         deadline:
- *           type: string
- *           description: The deadline for the activity 
  *         message:
  *           type: string
  *           description: Additional message or details about the activity 
@@ -41,8 +35,6 @@ const Schema = mongoose.Schema;
  *         id: 60d0fe4f5311236168a109cc
  *         id_user: 60d0fe4f5311236168a109cb
  *         name: "Complete project report"
- *         create_date: "2025-03-03T10:00:00Z"
- *         deadline: "2025-03-10T23:59:59Z"
  *         message: "Ensure the report is reviewed before submission"
  *         status: "pendiente"
  */

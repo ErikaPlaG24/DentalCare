@@ -111,7 +111,7 @@ const AddAppointment = () => {
         setSelectedTimes([...selectedTimes, formData.Time_Appointment]); // Agrega el horario seleccionado
         setError('');
         await fetchAvailableSlots(); // Actualiza los horarios disponibles
-        router.push('/catalogs/appointments'); // Redirige al listado de citas
+        router.push('/assistent'); // Redirige al listado de citas
       } else {
         setError('Error adding appointment.');
       }

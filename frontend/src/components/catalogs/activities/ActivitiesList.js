@@ -4,6 +4,7 @@ import { Container, Typography, Button, Table, TableBody, TableCell, TableContai
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { getActivities, deleteActivity } from '../../../services/activities';
+import { AppBar, Toolbar } from '@mui/material';
 
 const stateMapping = {
   pendiente: 'Pendiente',
@@ -73,9 +74,6 @@ const ActivityList = () => {
       <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
         Add New Activity
       </Button>
-      <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mb: 2, ml: 2 }}>
-        Back
-      </Button>
       {loading ? (
         <Typography>Loading...</Typography>
       ) : (
@@ -86,14 +84,12 @@ const ActivityList = () => {
                 <TableCell>Actions</TableCell>
                 <TableCell>Id user</TableCell>
                 <TableCell>Name</TableCell>
-                <TableCell>Date</TableCell>
-                <TableCell>Deadline</TableCell>
                 <TableCell>Message</TableCell>
                 <TableCell>Status</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-                         {activities.map((activity) => (
+              {activities.map((activity) => (
                 <TableRow key={activity._id}>
                   <TableCell>
                     <IconButton
@@ -112,8 +108,6 @@ const ActivityList = () => {
                   </TableCell>
                   <TableCell>{activity.id_user}</TableCell>
                   <TableCell>{activity.name}</TableCell>
-                  <TableCell>{activity.create_date}</TableCell>
-                  <TableCell>{activity.deadline}</TableCell>
                   <TableCell>{activity.message}</TableCell>
                   <TableCell>{stateMapping[activity.status]}</TableCell>
                 </TableRow>

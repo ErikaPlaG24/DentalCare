@@ -9,8 +9,6 @@ const authMiddleware = require('../middlewares/authMiddleware');
 router.post('/activities', [
   body('id_user').notEmpty().withMessage('El ID del usuario es obligatorio').isMongoId().withMessage('ID de usuario inválido'),
   body('name').notEmpty().withMessage('El nombre es obligatorio'),
-  body('create_date').isISO8601().withMessage('Fecha de creación invalida'),
-  body('deadline').optional().isISO8601().withMessage('Fecha límite invalida'),
   body('message').optional().isString().withMessage('El mensaje debe ser una cadena de texto'),
   body('status').notEmpty().withMessage('El estado es obligatorio').isIn(['pendiente', 'completado', 'atrasado']).withMessage('Estado inválido')
 ],validate, authMiddleware, activityController.createActivity);

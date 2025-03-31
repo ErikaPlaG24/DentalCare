@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { Container, TextField, Button, Typography, Box, MenuItem, Alert } from '@mui/material';
-import {jwtDecode} from 'jwt-decode'; // Asegúrate de instalar esta biblioteca: npm install jwt-decode
+import { AppBar, Toolbar, Container, TextField, Button, Typography, Box, MenuItem, Alert } from '@mui/material';
+import { jwtDecode } from 'jwt-decode'; // Asegúrate de instalar esta biblioteca: npm install jwt-decode
 import { createActivity } from '../../../services/activities';
 import Loading from '../../common/Loading';
 
@@ -78,90 +78,117 @@ const AddActivity = () => {
         setLoading(false);
         return;
       }
-  
+
       const formattedData = {
         ...formData,
         id_user: userId, // Usa el ID del usuario obtenido del token
         status: formData.state, // Mapea el estado correctamente
         create_date: new Date().toISOString(), // Genera la fecha de creación
       };
-  
+
       console.log('Datos enviados al backend:', formattedData); // Inspecciona los datos enviados
-  
+
       // Realiza la solicitud al backend
       await createActivity(formattedData);
-  
-  // Redirige al usuario directamente
-  router.push('/catalogs/activity');
-} catch (error) {
-  console.error('Error al agregar la actividad:', error.response?.data || error.message);
-  setError('Error al agregar la actividad: ' + (error.response?.data?.message || error.message));
-} finally {
-  setLoading(false);
-}
-};
 
-
+      // Redirige al usuario directamente
+      router.push('/catalogs/activity');
+    } catch (error) {
+      console.error('Error al agregar la actividad:', error.response?.data || error.message);
+      setError('Error al agregar la actividad: ' + (error.response?.data?.message || error.message));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleBack = () => {
     router.back();
   };
 
   return (
-    <Container maxWidth="sm">
-      {loading ? (
-        <Loading />
-      ) : (
-        <Box sx={{ mt: 8 }}>
-          <Typography variant="h4" component="h1" gutterBottom>
-            Agregar Nueva Actividad
-          </Typography>
-          {error && <Alert severity="error">{error}</Alert>}
-          <TextField
-            label="Nombre"
-            name="name"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.name || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Estado"
-            name="state"
-            select
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.state || ''}
-            onChange={handleChange}
-            required
+    <Box sx={{ display: 'flex' }}>
+      {/* Barra lateral */}
+      <AppBar position="static">
+        <Toolbar
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-start',
+            alignItems: 'center',
+            height: '100vh',
+            flexDirection: 'column',
+            left: '0',
+            position: 'fixed',
+            width: '200px',
+            backgroundColor: '#A8E6CF',
+          }}
+        >
+          <Button
+            variant="contained"
+            color="primary"
+            sx={{ mb: 2 }}
+            onClick={() => router.push('/catalogs/activity')}
           >
-            {Object.entries(stateMapping).map(([key, value]) => (
-              <MenuItem key={key} value={key}>
-                {value}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            label="Mensaje"
-            name="message"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.message || ''}
-            onChange={handleChange}
-          />
-          <Button variant="contained" color="primary" onClick={handleAdd} disabled={!isFormValid || loading} sx={{ mt: 2 }}>
-            Agregar
+            Activities
           </Button>
-          <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
-            Regresar
-          </Button>
-        </Box>
-      )}
-    </Container>
+        </Toolbar>
+      </AppBar>
+
+      {/* Contenido principal */}
+      <Container maxWidth="sm" sx={{ marginLeft: '200px' }}>
+        {loading ? (
+          <Loading />
+        ) : (
+          <Box sx={{ mt: 8 }}>
+            <Typography variant="h4" component="h1" gutterBottom>
+              Agregar Nueva Actividad
+            </Typography>
+            {error && <Alert severity="error">{error}</Alert>}
+            <TextField
+              label="Nombre"
+              name="name"
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.name || ''}
+              onChange={handleChange}
+              required
+            />
+            <TextField
+              label="Estado"
+              name="state"
+              select
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.state || ''}
+              onChange={handleChange}
+              required
+            >
+              {Object.entries(stateMapping).map(([key, value]) => (
+                <MenuItem key={key} value={key}>
+                  {value}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              label="Mensaje"
+              name="message"
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.message || ''}
+              onChange={handleChange}
+            />
+            <Button variant="contained" color="primary" onClick={handleAdd} disabled={!isFormValid || loading} sx={{ mt: 2 }}>
+              Agregar
+            </Button>
+            <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
+              Regresar
+            </Button>
+          </Box>
+        )}
+      </Container>
+    </Box>
   );
 };
 

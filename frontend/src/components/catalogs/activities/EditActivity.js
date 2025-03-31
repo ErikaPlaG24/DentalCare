@@ -72,7 +72,7 @@ const EditActivity = () => {
     return true;
   };
 
-  const handleUpdate = async () => {
+   const handleUpdate = async () => {
     if (!validateForm()) {
       return;
     }
@@ -80,12 +80,15 @@ const EditActivity = () => {
     try {
       const updatedData = {
         ...formData,
+        status: formData.state, // Asegúrate de mapear el estado al campo status
         update_date: new Date().toISOString(), // Agrega la fecha de actualización
       };
-
+  
       console.log('Datos enviados al backend:', updatedData); // Inspecciona los datos enviados
-
-      await updateActivity(id, updatedData); // Actualiza la actividad por ID
+  
+      const updatedActivity = await updateActivity(id, updatedData); // Actualiza la actividad por ID
+      console.log('Datos actualizados recibidos del backend:', updatedActivity); // Inspecciona los datos recibidos
+  
       router.push('/catalogs/activity'); // Redirige al usuario
     } catch (error) {
       console.error('Error al actualizar la actividad:', error.response?.data || error.message);
