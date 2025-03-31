@@ -60,13 +60,13 @@ const AddUser = () => {
     return true;
   };
 
-  const handleAdd = async () => {
+   const handleAdd = async () => {
     if (!validateForm()) {
       return;
     }
     setLoading(true);
     try {
-      console.log('Datos enviados:', formData); // Depuración
+      console.log('Datos enviados al backend:', formData); // Depuración
       const response = await addUser({ ...formData });
       if (response) {
         setError('');
@@ -81,7 +81,6 @@ const AddUser = () => {
       setLoading(false);
     }
   };
-
   const handleBack = () => {
     router.back();
   };

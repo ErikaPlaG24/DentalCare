@@ -1,6 +1,6 @@
 import api from '../config/services';
 
-export const getUsers = async (page = 3, limit = 10) => {
+export const getUsers = async (page = 1, limit = 10) => {
   try {
     const response = await api.get('/users', { params: { page, limit } });
     return response.data;
