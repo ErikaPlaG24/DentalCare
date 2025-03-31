@@ -34,7 +34,8 @@ const UserList = () => {
     }
   };
 
-  const  handleDelete = async (id) => {
+    const handleDelete = async (id) => {
+    console.log('ID del usuario a eliminar:', id); // Depuración
     try {
       await deleteUser(id);
       fetchData();
@@ -88,10 +89,10 @@ const UserList = () => {
               {users && users.length > 0 && users.map((user, index) => (
                 <TableRow key={user.idUser || user.id || index}>
                   <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(user.idUser)} sx={{ mr: 1 }}>
+                    <IconButton color="primary" onClick={() => handleEdit(user._id)} sx={{ mr: 1 }}>
                       <EditIcon />
                     </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(user.idUser)}>
+                    <IconButton color="error" onClick={() => handleDelete(user._id)}>
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>

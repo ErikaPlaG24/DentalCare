@@ -29,9 +29,15 @@ const EditUser = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    fetchUserData();
-  }, [id]);
+   useEffect(() => {
+    if (router.isReady && id) {
+      fetchUserData();
+    } else if (!router.isReady) {
+      console.log('Esperando a que router.query esté listo...');
+    } else {
+      console.warn('El ID no está disponible en router.query.');
+    }
+  }, [router.isReady, id]);
 
   const fetchUserData = async () => {
     if (!id) return;
@@ -70,30 +76,36 @@ const EditUser = () => {
     return true;
   };
 
-  const handleUpdate = async () => {
+    const handleUpdate = async () => {
+    console.log('ID del usuario:', id); // Depuración
+    if (!id) {
+      setError('El ID del usuario no está disponible.');
+      console.error('El ID del usuario es undefined.');
+      return;
+    }
+  
     if (!validateForm()) {
       return;
     }
+  
     setLoading(true);
     try {
-      const token = localStorage.getItem('token'); // Obtén el token del almacenamiento local
       const updatedData = { ...formData };
-      console.log('Updating User:', updatedData); // Depuración
-      const updatedUser = await updateUser(updatedData, token); // Llama al servicio para actualizar el usuario
+      console.log('Actualizando usuario con datos:', updatedData); // Depuración
+      const updatedUser = await updateUser(id, updatedData); // Pasa el `id` como parámetro
       if (updatedUser) {
         setError('');
         router.push('/catalogs/users');
       } else {
-        setError('Error updating user.');
+        setError('Error al actualizar el usuario.');
       }
     } catch (error) {
-      console.error('Error updating user:', error);
-      setError('Error updating user: ' + error.message);
+      console.error('Error al actualizar el usuario:', error);
+      setError('Error al actualizar el usuario: ' + error.message);
     } finally {
       setLoading(false);
     }
   };
-
   const handleBack = () => {
     router.back();
   };
