@@ -137,7 +137,7 @@ exports.login = async (req, res, next) => {
     }
 
     // eslint-disable-next-line no-underscore-dangle
-    const token = generateToken(user._id, user.role, user.userDisplayName);
+    const token = generateToken(user._id, user.userDisplayName,  user.role);
     // eslint-disable-next-line no-underscore-dangle
     const refreshToken = await generateRefreshToken(user._id);
 
