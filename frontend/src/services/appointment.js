@@ -58,8 +58,10 @@ export const getAppointmentsByDoctor = async (doctorId) => {
 export const getAppointmentsByPatient = async (patientId) => {
   try {
     const response = await api.get(`/appointments/patient/${patientId}`);
-    return response.data;
+    console.log('Response from backend:', response.data); // Verifica la respuesta del backend
+    return response.data || []; // Devuelve un array vacío si no hay datos
   } catch (error) {
+    console.error('Error in getAppointmentsByPatient:', error); // Log del error
     throw error;
   }
 };

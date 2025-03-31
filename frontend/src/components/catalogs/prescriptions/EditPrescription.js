@@ -1,53 +1,87 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, Alert, Autocomplete } from '@mui/material';
 import { getPrescriptionById, updatePrescription } from '../../../services/prescription';
-import { getPatients, getDoctors } from '../../../services/users';
+import { getPatients } from '../../../services/users';
+import { getAppointmentsByPatient } from '../../../services/appointment';
 import Loading from '../../common/Loading';
+import { AuthContext } from '../../../context/authcontext'; // Importa el contexto de autenticación
 
 const EditPrescription = () => {
   const router = useRouter();
   const { id } = router.query;
+  const { user } = useContext(AuthContext); // Obtén el usuario autenticado desde el contexto
   const [formData, setFormData] = useState({
-    patientId: '',
-    doctorId: '',
-    medication: '',
-    dosage: '',
-    instructions: '',
-    date: '',
+    Patient: '',
+    Id_Patient: '',
+    Age: '',
+    Medicine: '',
+    Prescription: '',
+    Id_Appointment: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
   const [patients, setPatients] = useState([]);
-  const [doctors, setDoctors] = useState([]);
+  const [appointments, setAppointments] = useState([]);
 
+  // Verifica si el usuario está autenticado
   useEffect(() => {
-    fetchData();
-    fetchPatientsAndDoctors();
+    console.log('Authenticated user:', user); // Verifica el valor de user en la consola
+    if (!user || !user.id) { // Verifica que el usuario esté autenticado y tenga un ID válido
+      console.error('User is not authenticated or ID is missing');
+      router.push('/auth/login'); // Redirige al inicio de sesión si el usuario no está autenticado
+    }
+  }, [user]);
+
+  // Obtiene los datos de la prescripción y los pacientes al cargar el componente
+  useEffect(() => {
+    if (id) {
+      fetchPrescriptionData();
+      fetchPatients();
+    }
   }, [id]);
 
-  const fetchData = async () => {
-    if (!id) return;
+  const fetchPrescriptionData = async () => {
     setLoading(true);
     try {
-      const data = await getPrescriptionById(id);
-      setFormData(data);
+      const prescription = await getPrescriptionById(id);
+      setFormData({
+        Patient: prescription.Patient,
+        Id_Patient: prescription.Id_Patient,
+        Age: prescription.Age,
+        Medicine: prescription.Medicine,
+        Prescription: prescription.Prescription,
+        Id_Appointment: prescription.Id_Appointment,
+      });
+      if (prescription.Id_Patient) {
+        await fetchAppointmentsByPatient(prescription.Id_Patient);
+      }
     } catch (error) {
-      setError('Error fetching prescription data: ' + error.message);
+      console.error('Error fetching prescription data:', error);
+      setError('Error fetching prescription data.');
     } finally {
       setLoading(false);
     }
   };
 
-  const fetchPatientsAndDoctors = async () => {
+  const fetchPatients = async () => {
     try {
       const patientsResult = await getPatients();
-      const doctorsResult = await getDoctors();
       setPatients(patientsResult);
-      setDoctors(doctorsResult);
     } catch (error) {
-      console.error('Error fetching patients or doctors:', error);
+      console.error('Error fetching patients:', error);
+      setError('Error fetching patients.');
+    }
+  };
+
+  const fetchAppointmentsByPatient = async (patientId) => {
+    try {
+      const appointments = await getAppointmentsByPatient(patientId);
+      setAppointments(appointments || []);
+    } catch (error) {
+      console.error('Error fetching appointments:', error);
+      setError('Error fetching appointments.');
     }
   };
 
@@ -56,21 +90,33 @@ const EditPrescription = () => {
     setFormData({ ...formData, [name]: value });
   };
 
-  const handlePatientChange = (event, value) => {
-    setFormData({ ...formData, patientId: value ? value.id : '' });
+  const handlePatientChange = async (event, value) => {
+    if (value) {
+      setFormData({
+        ...formData,
+        Patient: value.userName,
+        Id_Patient: value._id,
+        Age: value.age || '',
+      });
+      await fetchAppointmentsByPatient(value._id);
+    } else {
+      setFormData({ ...formData, Patient: '', Id_Patient: '', Age: '', Id_Appointment: '' });
+      setAppointments([]);
+    }
   };
 
-  const handleDoctorChange = (event, value) => {
-    setFormData({ ...formData, doctorId: value ? value.id : '' });
+  const handleAppointmentChange = (event, value) => {
+    setFormData({ ...formData, Id_Appointment: value ? value._id : '' });
   };
 
   useEffect(() => {
     const isValid =
-      formData.patientId &&
-      formData.doctorId &&
-      formData.medication &&
-      formData.dosage &&
-      formData.instructions;
+      formData.Patient &&
+      formData.Id_Patient &&
+      formData.Age &&
+      formData.Medicine &&
+      formData.Prescription &&
+      formData.Id_Appointment;
     setIsFormValid(isValid);
   }, [formData]);
 
@@ -89,15 +135,29 @@ const EditPrescription = () => {
     }
     setLoading(true);
     try {
-      const response = await updatePrescription(id, formData);
-      if (response === 200) {
+      const payload = {
+        Patient: formData.Patient,
+        Id_Patient: formData.Id_Patient,
+        Age: Number(formData.Age),
+        Medicine: formData.Medicine,
+        Prescription: formData.Prescription,
+        Id_Appointment: formData.Id_Appointment,
+        Id_Doctor: user.id, // Asigna automáticamente el ID del usuario autenticado
+      };
+
+      console.log('Data being sent to backend for update:', payload);
+      const response = await updatePrescription(id, payload);
+      console.log('Response from backend:', response);
+
+      if (response.status === 200 || response.status === 204) {
         setError('');
-        router.push('/catalogs/prescriptions');
+        router.push('/catalogs/prescription');
       } else {
         setError('Error updating prescription.');
       }
     } catch (error) {
-      setError('Error updating prescription: ' + error.message);
+      console.error('Error updating prescription:', error.response?.data || error.message);
+      setError('Error updating prescription: ' + (error.response?.data?.message || error.message));
     } finally {
       setLoading(false);
     }
@@ -119,8 +179,8 @@ const EditPrescription = () => {
           {error && <Alert severity="error">{error}</Alert>}
           <Autocomplete
             options={patients}
-            getOptionLabel={(option) => option.name}
-            value={patients.find((patient) => patient.id === formData.patientId) || null}
+            getOptionLabel={(option) => option.userName || ''}
+            value={patients.find((patient) => patient._id === formData.Id_Patient) || null}
             onChange={handlePatientChange}
             renderInput={(params) => (
               <TextField
@@ -133,15 +193,26 @@ const EditPrescription = () => {
               />
             )}
           />
+          <TextField
+            label="Age"
+            name="Age"
+            type="number"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            value={formData.Age || ''}
+            onChange={handleChange}
+            required
+          />
           <Autocomplete
-            options={doctors}
-            getOptionLabel={(option) => option.name}
-            value={doctors.find((doctor) => doctor.id === formData.doctorId) || null}
-            onChange={handleDoctorChange}
+            options={appointments || []}
+            getOptionLabel={(option) => `${new Date(option.Date_Appointment).toLocaleString()} - ${option.Appointment_status}`}
+            value={appointments.find((appointment) => appointment._id === formData.Id_Appointment) || null}
+            onChange={handleAppointmentChange}
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Doctor"
+                label="Appointment"
                 variant="outlined"
                 fullWidth
                 margin="normal"
@@ -150,42 +221,22 @@ const EditPrescription = () => {
             )}
           />
           <TextField
-            label="Medication"
-            name="medication"
+            label="Medicine"
+            name="Medicine"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.medication || ''}
+            value={formData.Medicine || ''}
             onChange={handleChange}
             required
           />
           <TextField
-            label="Dosage"
-            name="dosage"
+            label="Prescription"
+            name="Prescription"
             variant="outlined"
             fullWidth
             margin="normal"
-            value={formData.dosage || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Instructions"
-            name="instructions"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.instructions || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Date"
-            name="date"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.date || ''}
+            value={formData.Prescription || ''}
             onChange={handleChange}
             required
           />

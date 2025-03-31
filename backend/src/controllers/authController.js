@@ -136,9 +136,8 @@ exports.login = async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
 
-    // eslint-disable-next-line no-underscore-dangle
-    const token = generateToken(user._id, user.role, user.userDisplayName);
-    // eslint-disable-next-line no-underscore-dangle
+    // Genera el token con el userId, role y userName
+    const token = generateToken(user._id, user.userName, user.role); // Asegúrate de usar user.userName y user.role
     const refreshToken = await generateRefreshToken(user._id);
 
     res.status(200).json({ token, refreshToken: refreshToken.token });
@@ -146,7 +145,6 @@ exports.login = async (req, res, next) => {
     next(error);
   }
 };
-
 /**
  * @swagger
  * /auth/refresh-token:

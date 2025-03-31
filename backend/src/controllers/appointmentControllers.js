@@ -412,16 +412,16 @@ exports.getAppointmentsByDoctor = async (req, res) => {
  */
 exports.getAppointmentsByPatient = async (req, res) => {
   try {
-    const appointments = await Appointment.find({ Id_Patient: req.params.id }).populate('Id_Doctor', 'name');
-    if (appointments.length === 0) {
-      return res.status(404).send({ message: 'No se encontraron citas para este paciente' });
+    const appointments = await Appointment.find({ Id_Patient: req.params.id });
+    console.log('Appointments found:', appointments); // Verifica las fechas aquí
+    if (!appointments || appointments.length === 0) {
+      return res.status(200).send([]);
     }
     res.status(200).send(appointments);
   } catch (error) {
     res.status(500).send({ message: 'Error al obtener citas del paciente', error: error.message });
   }
 };
-
 /**
  * @swagger
  * /appointments/unavailable-slots:

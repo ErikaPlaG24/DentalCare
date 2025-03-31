@@ -2,10 +2,10 @@ import api from '../config/services'; // Asegúrate de que este archivo esté co
 
 export const addPrescription = async (prescriptionData) => {
   try {
-    const response = await api.post('/prescriptions', prescriptionData); // Corregido el nombre del parámetro
-    return response.data;
+    const response = await api.post('/prescriptions', prescriptionData);
+    return { status: response.status, data: response.data }; // Devuelve el código de estado y los datos
   } catch (error) {
-    throw error;
+    throw error; // Lanza el error para que el frontend lo maneje
   }
 };
 
@@ -30,7 +30,7 @@ export const getPrescriptionById = async (prescriptionId) => {
 export const updatePrescription = async (prescriptionId, prescriptionData) => {
   try {
     const response = await api.put(`/prescriptions/${prescriptionId}`, prescriptionData); // Corregida la URL
-    return response.data;
+    return { status: response.status, data: response.data };
   } catch (error) {
     throw error;
   }
