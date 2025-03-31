@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { useRouter } from 'next/router';
 import {
   Container,
@@ -16,72 +16,61 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DownloadIcon from '@mui/icons-material/Download'; // Icono para el botón de descarga
-import { getPrescriptions, deletePrescription } from '../../../services/prescription';
-import { getUserById } from '../../../services/users';
+import { getPrescriptionsByPatient, getPrescriptionsByDoctor, deletePrescription } from '../../../services/prescription';
+import { AuthContext } from '../../../context/authcontext'; // Importa el contexto de autenticación
 import jsPDF from 'jspdf'; // Importa jsPDF para generar el PDF
-import { getAppointmentById } from '../../../services/appointment'; // Asegúrate de tener esta función en tu servicio
 
 const PrescriptionsList = () => {
   const router = useRouter();
+  const { user } = useContext(AuthContext); // Obtén el usuario autenticado desde el contexto
   const [prescriptions, setPrescriptions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [doctors, setDoctors] = useState({}); // Almacena los detalles de los doctores
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (user && user.id && user.role) {
+      fetchData(user.id, user.role); // Llama a la función para obtener las prescripciones según el rol
+    } else {
+      console.error('User is not authenticated or missing required data');
+      router.push('/auth/login'); // Redirige al inicio de sesión si no hay usuario autenticado
+    }
+  }, [user]);
 
-        
-    
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const result = await getPrescriptions();
-        const prescriptionsArray = Array.isArray(result) ? result : result.prescriptions || [];
-        
-        // Obtener detalles de las citas
-        const updatedPrescriptions = await Promise.all(
-          prescriptionsArray.map(async (prescription) => {
-            if (prescription.Id_Appointment) {
-              const appointment = await getAppointmentById(prescription.Id_Appointment);
-              return { ...prescription, Appointment: appointment };
-            }
-            return prescription;
-          })
-        );
-    
-        setPrescriptions(updatedPrescriptions);
-    
-        // Obtener detalles de los doctores
-        const doctorDetails = {};
-        for (const prescription of updatedPrescriptions) {
-          if (prescription.Id_Doctor && !doctorDetails[prescription.Id_Doctor]) {
-            const doctor = await getUserById(prescription.Id_Doctor);
-            doctorDetails[prescription.Id_Doctor] = doctor.userName || 'N/A';
-          }
-        }
-        setDoctors(doctorDetails);
-      } catch (error) {
-        console.error('Error fetching prescriptions or doctors:', error);
-      } finally {
-        setLoading(false);
+  const fetchData = async (userId, role) => {
+    setLoading(true);
+    try {
+      let result = [];
+      if (role === 'Patient') {
+        result = await getPrescriptionsByPatient(userId); // Llama al controlador para pacientes
+      } else if (role === 'Doctor') {
+        result = await getPrescriptionsByDoctor(userId); // Llama al controlador para doctores
+      } else {
+        console.error('Unsupported role:', role);
       }
-    };
+      setPrescriptions(result || []);
+    } catch (error) {
+      console.error('Error fetching prescriptions:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleDelete = async (id) => {
     try {
       await deletePrescription(id);
-      fetchData();
+      if (user) {
+        fetchData(user.id, user.role); // Recarga las prescripciones del usuario autenticado
+      }
     } catch (error) {
       console.error('Error deleting prescription:', error);
     }
   };
 
   const handleAdd = () => {
-    router.push('/catalogs/prescription/add');
+    router.push('/catalogs/prescription/add'); // Navega al formulario de creación de prescripciones
   };
 
   const handleEdit = (id) => {
-    router.push(`/catalogs/prescription/edit/${id}`);
+    router.push(`/catalogs/prescription/edit/${id}`); // Navega al formulario de edición de prescripciones
   };
 
   const handleBack = () => {
@@ -97,17 +86,17 @@ const PrescriptionsList = () => {
 
     // Detalles de la prescripción
     doc.setFontSize(12);
-    doc.text(`Patient: ${prescription.Patient}`, 10, 30);
+    doc.text(`Patient: ${prescription.Id_Patient?.userName || 'N/A'}`, 10, 30);
     doc.text(`Age: ${prescription.Age}`, 10, 40);
-    doc.text(`Doctor: ${doctors[prescription.Id_Doctor] || 'N/A'}`, 10, 50);
+    doc.text(`Doctor: ${prescription.Id_Doctor?.userName || 'N/A'}`, 10, 50);
     doc.text(`Medication: ${prescription.Medicine}`, 10, 60);
     doc.text(`Instructions: ${prescription.Prescription}`, 10, 70);
 
     // Mostrar la fecha de la cita
     doc.text(
       `Appointment Date: ${
-        prescription.Appointment?.Date_Appointment
-          ? new Date(prescription.Appointment.Date_Appointment).toLocaleDateString()
+        prescription.Id_Appointment?.Date_Appointment
+          ? new Date(prescription.Id_Appointment.Date_Appointment).toLocaleDateString()
           : 'N/A'
       }`,
       10,
@@ -115,13 +104,13 @@ const PrescriptionsList = () => {
     );
 
     // Guardar el archivo PDF
-    doc.save(`Prescription_${prescription.Patient}.pdf`);
+    doc.save(`Prescription_${prescription.Id_Patient?.userName || 'Unknown'}.pdf`);
   };
 
   return (
     <Container>
       <Typography variant="h4" component="h1" gutterBottom>
-        Prescriptions
+        My Prescriptions
       </Typography>
       <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
         Add New Prescription
@@ -170,16 +159,16 @@ const PrescriptionsList = () => {
                       <DownloadIcon />
                     </IconButton>
                   </TableCell>
-                  <TableCell>{prescription.Patient || 'N/A'}</TableCell>
+                  <TableCell>{prescription.Id_Patient?.userName || 'N/A'}</TableCell>
                   <TableCell>{prescription.Age || 'N/A'}</TableCell>
-                  <TableCell>{doctors[prescription.Id_Doctor] || 'N/A'}</TableCell>
+                  <TableCell>{prescription.Id_Doctor?.userName || 'N/A'}</TableCell>
                   <TableCell>{prescription.Medicine || 'N/A'}</TableCell>
                   <TableCell>{prescription.Prescription || 'N/A'}</TableCell>
                   <TableCell>
-  {prescription.Appointment?.Date_Appointment
-    ? `${new Date(prescription.Appointment.Date_Appointment).toLocaleDateString()}`
-    : 'N/A'}
-</TableCell>
+                    {prescription.Id_Appointment?.Date_Appointment
+                      ? `${new Date(prescription.Id_Appointment.Date_Appointment).toLocaleDateString()}`
+                      : 'N/A'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

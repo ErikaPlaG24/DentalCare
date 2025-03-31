@@ -52,3 +52,24 @@ export const getPrescriptionsByUser = async (userId) => {
     throw error;
   }
 };
+
+export const getPrescriptionsByDoctor = async (doctorId) => {
+  try {
+    const response = await api.get(`/prescriptions/doctor/${doctorId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error in getPrescriptionsByDoctor:', error); // Log del error
+    throw error;
+  }
+};
+
+export const getPrescriptionsByPatient = async (patientId) => {
+  try {
+    const response = await api.get(`/prescriptions/patient/${patientId}`);
+    console.log('Response from backend:', response.data); // Verifica la respuesta del backend
+    return response.data || []; // Devuelve un array vacío si no hay datos
+  } catch (error) {
+    console.error('Error in getPrescriptionsByPatient:', error); // Log del error
+    throw error;
+  }
+};
