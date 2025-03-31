@@ -6,10 +6,10 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { getUsers, deleteUser } from '../../../services/users';
 
 const roleMapping = {
-  1: 'Admin',
-  2: 'Doctor',
-  3: 'Assistent',
-  4: 'Patient',
+  Admin: 'Admin',
+  Doctor: 'Doctor',
+  Assistent: 'Assistent',
+  Patient: 'Patient',
 };
 
 const UserList = () => {
@@ -25,7 +25,8 @@ const UserList = () => {
     setLoading(true);
     try {
       const result = await getUsers();
-      setUsers(result);
+      console.log('Fetched users:', result); // Verifica la estructura de la respuesta
+      setUsers(result.Users); // Asegúrate de que accedes a la propiedad correcta
     } catch (error) {
       console.error('Error fetching users:', error);
     } finally {
@@ -33,7 +34,7 @@ const UserList = () => {
     }
   };
 
-  const handleDelete = async (id) => {
+  const  handleDelete = async (id) => {
     try {
       await deleteUser(id);
       fetchData();
@@ -74,14 +75,18 @@ const UserList = () => {
               <TableRow>
                 <TableCell>Actions</TableCell>
                 <TableCell>Username</TableCell>
-                <TableCell>Display Name</TableCell>
+                <TableCell>Name</TableCell>
+                <TableCell>Lastname</TableCell>
+                <TableCell>Phone</TableCell>
                 <TableCell>Email</TableCell>
+                <TableCell>Age</TableCell>
                 <TableCell>Role</TableCell>
+                <TableCell>Status</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {users.map((user) => (
-                <TableRow key={user.idUser}>
+              {users && users.length > 0 && users.map((user, index) => (
+                <TableRow key={user.idUser || user.id || index}>
                   <TableCell>
                     <IconButton color="primary" onClick={() => handleEdit(user.idUser)} sx={{ mr: 1 }}>
                       <EditIcon />
@@ -91,9 +96,13 @@ const UserList = () => {
                     </IconButton>
                   </TableCell>
                   <TableCell>{user.userName}</TableCell>
-                  <TableCell>{user.userDisplayName}</TableCell>
+                  <TableCell>{user.name}</TableCell>
+                  <TableCell>{user.lastname}</TableCell>
+                  <TableCell>{user.phone}</TableCell>
                   <TableCell>{user.email}</TableCell>
+                  <TableCell>{user.age}</TableCell>
                   <TableCell>{roleMapping[user.role]}</TableCell>
+                  <TableCell>{user.status}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -104,4 +113,4 @@ const UserList = () => {
   );
 };
 
-export default UserList;
+export default UserList;  

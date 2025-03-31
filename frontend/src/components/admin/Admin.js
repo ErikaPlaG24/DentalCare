@@ -1,19 +1,23 @@
 import React from 'react';
-import { Box, Typography, Button } from '@mui/material';
+import { useRouter } from 'next/router';
+import { Box, Typography, Button } from '@mui/material'; // Asegúrate de importar Box aquí
 import AddIcon from '@mui/icons-material/Add';
 import Navbar from '../layout/Navbar';
 import TableComponent from './TableComponent';
 import ListofActivity from './ListofActivity';
-import Sidebar from './Sidebar'; 
 
 const Admin = () => {
-  // Datos estáticos para la tabla
+  const router = useRouter();
+
+  const handleAddUser = () => {
+    router.push('/catalogs/users/add'); // Asegúrate de que esta ruta coincida con la configuración de tu aplicación
+  };
+
   const rows = [
     { id: 1, userName: 'jdoe', name: 'John', lastname: 'Doe', phone: '123456789', email: 'jdoe@example.com', age: '30', role: 'Patient', status: 'Active' },
     { id: 2, userName: 'asmith', name: 'Alice', lastname: 'Smith', phone: '987654321', email: 'asmith@example.com', age: '25', role: 'Doctor', status: 'Active' },
   ];
 
-  // Datos estáticos para la lista de actividades
   const activities = [
     { title: 'Revisión de pacientes', description: 'Revisar el historial de los pacientes del día.' },
     { title: 'Llamadas pendientes', description: 'Contactar a los pacientes que no asistieron a su cita.' },
@@ -24,9 +28,6 @@ const Admin = () => {
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       {/* Navbar */}
       <Navbar />
-
-      {/* Sidebar */}
-      <Sidebar />
 
       {/* Contenido principal */}
       <Box sx={{ marginLeft: '220px', padding: '20px', flex: 1, display: 'flex', gap: '20px' }}>
@@ -40,7 +41,7 @@ const Admin = () => {
               variant="contained"
               color="primary"
               startIcon={<AddIcon />}
-              onClick={() => console.log('Agregar Usuario')}
+              onClick={handleAddUser}
             >
               Agregar Usuario
             </Button>

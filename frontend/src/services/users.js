@@ -10,16 +10,17 @@ export const getUsers = async (page = 1, limit = 10) => {
   }
 };
 
-export const getUserById = async (userId) => {
+export const getUserById = async (id) => {
   try {
-    const response = await api.get(`/users/${userId}`);
+    const response = await api.get(`/users/${id}`);
     return response.data;
   } catch (error) {
+    console.error('Error en getUserById:', error);
     throw error;
   }
 };
 
-export const createUser = async (userData) => {
+export const addUser = async (userData) => {
   try {
     const response = await api.post('/users', userData);
     return response.data;
