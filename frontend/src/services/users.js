@@ -29,9 +29,14 @@ export const addUser = async (userData) => {
   }
 };
 
-export const updateUser = async (userId, userData) => {
+export const updateUser = async (userData, token) => {
   try {
-    const response = await api.put(`/users/${userId}`, userData);
+    const { id, ...rest } = userData; // Extrae el ID del usuario
+    const response = await api.put(`/users/${id}`, rest, {
+      headers: {
+        Authorization: `Bearer ${token}`, // Incluye el token si es necesario
+      },
+    });
     return response.data;
   } catch (error) {
     throw error;
