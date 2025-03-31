@@ -29,9 +29,12 @@ export const getAppointmentById = async (appointmentId) => {
   }
 };
 
-export const updateAppointment = async (appointmentData) => {
+export const updateAppointment = async (id, appointmentData) => {
   try {
-    const response = await api.put(`/appointments/${appointmentData.id}`, appointmentData);
+    if (!id) {
+      throw new Error('El ID de la cita es requerido.');
+    }
+    const response = await api.put(`/appointments/${id}`, appointmentData);
     return response.data;
   } catch (error) {
     throw error;
