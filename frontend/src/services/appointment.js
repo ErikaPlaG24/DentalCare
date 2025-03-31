@@ -9,9 +9,9 @@ export const addAppointment = async (appointmentData) => {
   }
 };
 
-export const getAppointments = async (page = 1, limit = 10) => {
+export const getAppointments = async (patientId) => {
   try {
-    const response = await api.get('/appointments', { params: { page, limit } });
+    const response = await api.get('/appointments', {patientId});
     console.log('Appointments:', response.data); 
     return response.data.appointments; // Asegúrate de devolver el array de citas
   } catch (error) {
@@ -59,9 +59,10 @@ export const getAppointmentsByDoctor = async (doctorId) => {
 };
 
 export const getAppointmentsByPatient = async (patientId) => {
+  console.log(patientId);
+  
   try {
     const response = await api.get(`/appointments/patient/${patientId}`);
-    console.log('Response from backend:', response.data); // Verifica la respuesta del backend
     return response.data || []; // Devuelve un array vacío si no hay datos
   } catch (error) {
     console.error('Error in getAppointmentsByPatient:', error); // Log del error

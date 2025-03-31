@@ -5,20 +5,17 @@ import MainContent from '../components/doctorcomponents/MainContent';
 import EditProfile from '../components/doctorcomponents/EdithProfile';
 import ContactList from '../components/doctorcomponents/ContactList';
 import checklist from '../components/doctorcomponents/checklist';
+import AppointmentsListByUser from '@/components/catalogs/appointments/AppointmentsListByUser';
 
 const DoctorDashboard = () => {
   return (
     <Box sx={{ display: 'flex', height: '100vh' }}>
-      {/* Sidebar */}
       <Sidebar />
 
-      {/* Main Content */}
       <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
         <MainContent />
-
-        
+        <AppointmentsListByUser />
         <EditProfile />
-        {/* Logo Centrado */}
         <Box
           sx={{
             flexGrow: 1,
@@ -36,8 +33,7 @@ const DoctorDashboard = () => {
 
       </Box>
 
-      {/* Checklist */}
-      <CheckList />
+      <checkList />
     </Box>
   );
 };
