@@ -48,13 +48,5 @@ router.get('/prescriptions/user/:id', [
     param('id').isMongoId().withMessage('Invalid user ID'),
   ], validate, authMiddleware, prescriptionController.getPrescriptionsByUser);
 
-  router.get('/prescriptions/doctor/:id', [
-    param('id').isMongoId().withMessage('Invalid doctor ID'), // Valida que el ID sea un MongoID
-  ], validate, authMiddleware, prescriptionController.getPrescriptionsByDoctor);
-  
-  // Ruta para obtener las prescripciones de un paciente
-  router.get('/prescriptions/patient/:id', [
-    param('id').isMongoId().withMessage('Invalid patient ID'), // Valida que el ID sea un MongoID
-  ], validate, authMiddleware, prescriptionController.getPrescriptionsByPatient);
-  
+ 
 module.exports = router;
