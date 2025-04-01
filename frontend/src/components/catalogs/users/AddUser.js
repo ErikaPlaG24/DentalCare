@@ -1,43 +1,59 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Container, TextField, Button, Typography, Box, MenuItem, Alert } from '@mui/material';
-import { addUser } from '../../../api/userApi';
+import { addUser } from '../../../services/users';
 import Loading from '../../common/Loading';
 
 const roleMapping = {
-  1: 'Admin',
-  2: 'Doctor',
-  3: 'Assistent',
-  4: 'Patient',
+  Admin: 'Admin',
+  Doctor: 'Doctor',
+  Assistent: 'Assistent',
+  Patient: 'Patient',
 };
 
 const AddUser = () => {
   const router = useRouter();
-  const [formData, setFormData] = useState({});
+  const [formData, setFormData] = useState({
+    userName: '',
+    name: '',
+    lastname: '',
+    phone: '',
+    email: '',
+    password: '',
+    age: '',
+    role: '',
+    status: 'active',
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: name === 'role' ? Number(value) : value });
+    setFormData({ ...formData, [name]: value });
   };
 
   useEffect(() => {
-    const isValid = formData.userName && formData.userDisplayName && formData.email && formData.role !== undefined;
+    const isValid =
+      formData.userName &&
+      formData.email &&
+      formData.password &&
+      formData.role !== '';
     setIsFormValid(isValid);
   }, [formData]);
 
   const validateForm = () => {
-    if (!formData.userName || !formData.userDisplayName || !formData.email || formData.role === undefined) {
-      setError('All fields are required.');
+    if (!formData.userName || !formData.email || !formData.password || formData.role === '') {
+      setError('Todos los campos son obligatorios.');
       return false;
     }
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      setError('Invalid email format.');
+      setError('Formato de email inválido.');
       return false;
     }
+
     setError('');
     return true;
   };
@@ -48,15 +64,17 @@ const AddUser = () => {
     }
     setLoading(true);
     try {
+      console.log('Datos enviados al backend:', formData);
       const response = await addUser({ ...formData });
-      if (response !== '' || response !== null) {
+      if (response) {
         setError('');
-        router.push('/catalogs/users');
+        router.back();
       } else {
-        setError('Error adding user.');
+        setError('Error al agregar el usuario.');
       }
     } catch (error) {
-      setError('Error adding user: ' + error.message);
+      console.error('Error al agregar usuario:', error);
+      setError('Error al agregar usuario: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -68,7 +86,9 @@ const AddUser = () => {
 
   return (
     <Container maxWidth="sm">
-      {loading ? <Loading /> :
+      {loading ? (
+        <Loading />
+      ) : (
         <Box sx={{ mt: 8 }}>
           <Typography variant="h4" component="h1" gutterBottom>
             Add New User
@@ -86,15 +106,34 @@ const AddUser = () => {
             required
           />
           <TextField
-            label="Display Name"
-            name="userDisplayName"
+            label="Name"
+            name="name"
             variant="outlined"
             fullWidth
             margin="normal"
             inputProps={{ maxLength: 100 }}
-            value={formData.userDisplayName || ''}
+            value={formData.name || ''}
             onChange={handleChange}
-            required
+          />
+          <TextField
+            label="Lastname"
+            name="lastname"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            inputProps={{ maxLength: 100 }}
+            value={formData.lastname || ''}
+            onChange={handleChange}
+          />
+          <TextField
+            label="Phone"
+            name="phone"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            inputProps={{ maxLength: 15 }}
+            value={formData.phone || ''}
+            onChange={handleChange}
           />
           <TextField
             label="Email"
@@ -106,6 +145,29 @@ const AddUser = () => {
             value={formData.email || ''}
             onChange={handleChange}
             required
+          />
+          <TextField
+            label="Password"
+            name="password"
+            type="password"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            inputProps={{ maxLength: 100 }}
+            value={formData.password || ''}
+            onChange={handleChange}
+            required
+          />
+          <TextField
+            label="Age"
+            name="age"
+            type="number"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            inputProps={{ maxLength: 3 }}
+            value={formData.age || ''}
+            onChange={handleChange}
           />
           <TextField
             label="Role"
@@ -124,14 +186,36 @@ const AddUser = () => {
               </MenuItem>
             ))}
           </TextField>
-          <Button variant="contained" color="primary" onClick={handleAdd} disabled={!isFormValid || loading} sx={{ mt: 2 }}>
+          <TextField
+            label="Status"
+            name="status"
+            variant="outlined"
+            fullWidth
+            margin="normal"
+            inputProps={{ maxLength: 50 }}
+            value={formData.status || ''}
+            onChange={handleChange}
+            disabled
+          />
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleAdd}
+            disabled={!isFormValid || loading}
+            sx={{ mt: 2 }}
+          >
             Add
           </Button>
-          <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
+          <Button
+            variant="outlined"
+            color="secondary"
+            onClick={handleBack}
+            sx={{ mt: 2, ml: 2 }}
+          >
             Back
           </Button>
         </Box>
-      }
+      )}
     </Container>
   );
 };

@@ -1,4 +1,8 @@
 const User = require('../models/user');
+const bcrypt = require('bcryptjs');
+
+// Function to hash password
+const hashPassword = async (password) => bcrypt.hash(password, 10);
 
 /**
  * @swagger
@@ -27,14 +31,28 @@ const User = require('../models/user');
  */
 exports.createUser = async (req, res, next) => {
   try {
-    const user = new User(req.body);
+    const { userName, email, password } = req.body;
+
+    // Verifica si la contraseña está definida
+    if (!password) {
+      return res.status(400).json({ message: 'La contraseña es obligatoria' });
+    }
+
+    const hashedPassword = await hashPassword(password);
+
+    const user = new User({
+      userName,
+      email,
+      password: hashedPassword, // Guarda la contraseña encriptada
+    });
+
     await user.save();
-    res.status(201).send(user);
+    res.status(201).json({ message: 'Usuario creado exitosamente', user });
   } catch (error) {
     next(error);
   }
 };
-
+ 
 /**
  * @swagger
  * /users:
