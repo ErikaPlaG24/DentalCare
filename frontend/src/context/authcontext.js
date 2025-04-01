@@ -11,9 +11,17 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const token = Cookies.get('token');
     if (token) {
-      const decodedToken = jwt.decode(token);
-      setUser({ id: decodedToken.userId, role: decodedToken.role });
-      setIsAuthenticated(true);
+      try {
+        const decodedToken = jwt.decode(token);
+        if (decodedToken && decodedToken.userId) {
+          setUser({ id: decodedToken.userId, role: decodedToken.role });
+          setIsAuthenticated(true);
+        } else {
+          console.error('Invalid token structure');
+        }
+      } catch (error) {
+        console.error('Error decoding token:', error);
+      }
     }
   }, []);
 

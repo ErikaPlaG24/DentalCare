@@ -53,15 +53,16 @@ const mongoose = require('mongoose');
 
 const prescriptionSchema = new mongoose.Schema({  
    
-    Date_Issue: {
-        type: Date,
-        required: true,
-    },
     Patient: {
         type: String,
         required: true,
     },
     Id_Patient: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      
+  },
+    Id_Doctor: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         

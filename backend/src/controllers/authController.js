@@ -146,7 +146,6 @@ exports.login = async (req, res, next) => {
     next(error);
   }
 };
-
 /**
  * @swagger
  * /auth/refresh-token:
