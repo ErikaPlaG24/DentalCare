@@ -22,7 +22,7 @@ const AddUser = () => {
     password: '',
     age: '',
     role: '',
-    status: 'active', // Valor predeterminado para el campo status
+    status: 'active',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -30,7 +30,7 @@ const AddUser = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value }); // No se convierte `role` a número
+    setFormData({ ...formData, [name]: value });
   };
 
   useEffect(() => {
@@ -43,13 +43,11 @@ const AddUser = () => {
   }, [formData]);
 
   const validateForm = () => {
-    // Verificar campos obligatorios
     if (!formData.userName || !formData.email || !formData.password || formData.role === '') {
       setError('Todos los campos son obligatorios.');
       return false;
     }
 
-    // Validar formato de email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       setError('Formato de email inválido.');
@@ -60,27 +58,28 @@ const AddUser = () => {
     return true;
   };
 
-   const handleAdd = async () => {
+  const handleAdd = async () => {
     if (!validateForm()) {
       return;
     }
     setLoading(true);
     try {
-      console.log('Datos enviados al backend:', formData); // Depuración
+      console.log('Datos enviados al backend:', formData);
       const response = await addUser({ ...formData });
       if (response) {
         setError('');
-        router.push('/catalogs/users');
+        router.back();
       } else {
         setError('Error al agregar el usuario.');
       }
     } catch (error) {
-      console.error('Error al agregar usuario:', error); // Depuración
+      console.error('Error al agregar usuario:', error);
       setError('Error al agregar usuario: ' + error.message);
     } finally {
       setLoading(false);
     }
   };
+
   const handleBack = () => {
     router.back();
   };

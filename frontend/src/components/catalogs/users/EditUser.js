@@ -37,11 +37,11 @@ const EditUser = () => {
     if (!id) return;
     setLoading(true);
     try {
-      const token = localStorage.getItem('token'); // Obtén el token del almacenamiento local
-      const data = await getUserById(id, token); // Llama al servicio para obtener los datos del usuario
+      const token = localStorage.getItem('token');
+      const data = await getUserById(id, token);
       setFormData({
         ...data,
-        id: data._id, // Asegúrate de incluir el ID del usuario si es necesario
+        id: data._id,
       });
     } catch (error) {
       console.error('Error fetching user data:', error);
@@ -76,13 +76,13 @@ const EditUser = () => {
     }
     setLoading(true);
     try {
-      const token = localStorage.getItem('token'); // Obtén el token del almacenamiento local
+      const token = localStorage.getItem('token');
       const updatedData = { ...formData };
-      console.log('Updating User:', updatedData); // Depuración
-      const updatedUser = await updateUser(updatedData, token); // Llama al servicio para actualizar el usuario
+      console.log('Updating User:', updatedData);
+      const updatedUser = await updateUser(updatedData, token);
       if (updatedUser) {
         setError('');
-        router.push('/catalogs/users');
+        router.back();
       } else {
         setError('Error updating user.');
       }
