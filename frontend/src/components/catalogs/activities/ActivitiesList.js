@@ -73,29 +73,9 @@ const ActivityList = () => {
     <Box sx={{ display: 'flex' }}>
       {/* Barra lateral */}
       <AppBar position="fixed" sx={{ width: '200px', backgroundColor: '#A8E6CF' }}>
-        <Toolbar
-          sx={{
-            display: 'flex',
-            justifyContent: 'flex-start',
-            alignItems: 'center',
-            height: '100vh',
-            top: '64px',
-            flexDirection: 'column',
-            left: '0',
-            position: 'fixed',
-            width: '200px',
-            backgroundColor: '#A8E6CF',
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ mb: 2, mt: 4 }}
-            onClick={() => router.push('/assistent')} // Redirige al asistente
-          >
-            Appointments
-          </Button>
-        </Toolbar>
+        
+          
+            
       </AppBar>
 
       {/* Contenido principal */}
