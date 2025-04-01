@@ -76,11 +76,13 @@ const EditPrescription = () => {
   };
 
   const fetchAppointmentsByPatient = async (patientId) => {
+    console.log('Fetching appointments for patient ID:', patientId); // Verifica el ID en la consola
     try {
       const appointments = await getAppointmentsByPatient(patientId);
       setAppointments(appointments || []);
     } catch (error) {
       console.error('Error fetching appointments:', error);
+      setAppointments([]); // Establece un arreglo vacío en caso de error
       setError('Error fetching appointments.');
     }
   };

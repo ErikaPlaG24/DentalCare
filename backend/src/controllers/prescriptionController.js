@@ -343,7 +343,7 @@ exports.getPrescriptionsByDoctor = async (req, res) => {
       .populate('Id_Appointment', 'Date_Appointment'); // Incluye solo la fecha de la cita
 
     if (!prescriptions || prescriptions.length === 0) {
-      return res.status(404).json({ message: 'No prescriptions found for this doctor' });
+      return res.status(200).json([]);
     }
 
     res.status(200).json(prescriptions);
@@ -404,7 +404,7 @@ exports.getPrescriptionsByPatient = async (req, res) => {
       .populate('Id_Appointment', 'Date_Appointment'); // Incluye solo la fecha de la cita
 
     if (!prescriptions || prescriptions.length === 0) {
-      return res.status(404).json({ message: 'No prescriptions found for this patient' });
+      return res.status(200).json([]);
     }
 
     res.status(200).json(prescriptions);

@@ -415,20 +415,21 @@ exports.getAppointmentsByDoctor = async (req, res) => {
  */
 exports.getAppointmentsByPatient = async (req, res) => {
   try {
-    const appointments = await Appointment.findById(req.params.id)
-      /*.populate('Id_Doctor', 'userName')  Incluye el campo userName del doctor
-      .populate('Id_Patient', 'userName'); Incluye el campo userName del paciente*/
+    const appointments = await Appointment.find({ Id_Patient: req.params.id }) // Cambia findById por find
+      .populate('Id_Doctor', 'userName') // Incluye el campo userName del doctor
+      .populate('Id_Patient', 'userName'); // Incluye el campo userName del paciente
 
-    if (appointments === null) {
+    if (!appointments || appointments.length === 0) {
       return res.status(404).send({ message: 'No se encontraron citas para este paciente' });
-    } else {
-      res.status(200).send(appointments);
     }
-    
+
+    res.status(200).send(appointments);
   } catch (error) {
+    console.error('Error al obtener citas del paciente:', error);
     res.status(500).send({ message: 'Error al obtener citas del paciente', error: error.message });
   }
 };
+
 /**
  * @swagger
  * /appointments/unavailable-slots:

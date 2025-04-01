@@ -35,7 +35,7 @@ const PrescriptionsList = () => {
     }
   }, [user]);
 
-  const fetchData = async (userId, role) => {
+    const fetchData = async (userId, role) => {
     setLoading(true);
     try {
       let result = [];
@@ -48,12 +48,16 @@ const PrescriptionsList = () => {
       }
       setPrescriptions(result || []);
     } catch (error) {
-      console.error('Error fetching prescriptions:', error);
+      if (error.response && error.response.status === 404) {
+        console.warn('No prescriptions found for this user.');
+        setPrescriptions([]); // Establece una lista vacía si no hay prescripciones
+      } else {
+        console.error('Error fetching prescriptions:', error);
+      }
     } finally {
       setLoading(false);
     }
   };
-
   const handleDelete = async (id) => {
     try {
       await deletePrescription(id);
@@ -120,6 +124,8 @@ const PrescriptionsList = () => {
       </Button>
       {loading ? (
         <Typography>Loading...</Typography>
+      ) : prescriptions.length === 0 ? ( // Verifica si no hay prescripciones
+        <Typography>No prescriptions available.</Typography>
       ) : (
         <TableContainer component={Paper}>
           <Table>
