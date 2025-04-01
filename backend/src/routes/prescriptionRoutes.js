@@ -7,15 +7,14 @@ const { body, param, query } = require('express-validator');
 
 
 router.post('/prescriptions', [
-    body('Date_Issue').notEmpty().isISO8601().withMessage('Date_Issue is required and must be a valid date'),
-    body('Patient').notEmpty().withMessage('Patient is required'),
-    body('Id_Patient').notEmpty().isMongoId().withMessage('Id_Patient must be a valid Mongo ID'),   
-    body('Age').notEmpty().isInt({ min: 0 }).withMessage('Age is required and must be a positive integer'),
-    body('Medicine').notEmpty().withMessage('Medicine is required'),
-    body('Prescription').notEmpty().withMessage('Prescription is required'),
-    body('Id_Appointment').notEmpty().isMongoId().withMessage('Id_Appointment must be a valid Mongo ID'),
+  body('Patient').notEmpty().withMessage('Patient is required'),
+  body('Id_Patient').notEmpty().isMongoId().withMessage('Id_Patient must be a valid Mongo ID'),
+  body('Id_Doctor').notEmpty().isMongoId().withMessage('Id_Doctor must be a valid Mongo ID'),
+  body('Age').notEmpty().isInt({ min: 0 }).withMessage('Age is required and must be a positive integer'),
+  body('Medicine').notEmpty().withMessage('Medicine is required'),
+  body('Prescription').notEmpty().withMessage('Prescription is required'),
+  body('Id_Appointment').notEmpty().isMongoId().withMessage('Id_Appointment must be a valid Mongo ID'),
 ], validate, prescriptionController.createPrescription);
-
 
 
 router.get('/prescriptions', [
@@ -49,5 +48,13 @@ router.get('/prescriptions/user/:id', [
     param('id').isMongoId().withMessage('Invalid user ID'),
   ], validate, authMiddleware, prescriptionController.getPrescriptionsByUser);
 
+  router.get('/prescriptions/doctor/:id', [
+    param('id').isMongoId().withMessage('Invalid doctor ID'), // Valida que el ID sea un MongoID
+  ], validate, authMiddleware, prescriptionController.getPrescriptionsByDoctor);
   
-module.exports = router;
+  // Ruta para obtener las prescripciones de un paciente
+  router.get('/prescriptions/patient/:id', [
+    param('id').isMongoId().withMessage('Invalid patient ID'), // Valida que el ID sea un MongoID
+  ], validate, authMiddleware, prescriptionController.getPrescriptionsByPatient);
+  
+module.exports = router;

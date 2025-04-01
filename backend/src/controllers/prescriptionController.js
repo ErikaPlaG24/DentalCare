@@ -291,3 +291,125 @@ exports.getPrescriptionById = async (req, res) => {
     next(error);
   }
 };
+
+/**
+ * @swagger
+ * /prescriptions/doctor/{id}:
+ *   get:
+ *     summary: Obtiene todas las prescripciones de un doctor por ID
+ *     tags: [Prescripciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: ID del doctor
+ *     responses:
+ *       200:
+ *         description: Lista de prescripciones del doctor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   Date_Issue:
+ *                     type: string
+ *                     format: date
+ *                   Patient:
+ *                     type: string
+ *                   Age:
+ *                     type: number
+ *                   Medicine:
+ *                     type: string
+ *                   Prescription:
+ *                     type: string
+ *                   Id_Appointment:
+ *                     type: string
+ *       404:
+ *         description: No se encontraron prescripciones para este doctor
+ *       500:
+ *         description: Error al obtener prescripciones del doctor
+ */
+exports.getPrescriptionsByDoctor = async (req, res) => {
+  try {
+    const doctorId = req.params.id;
+    const prescriptions = await Prescription.find({ Id_Doctor: doctorId })
+      .populate('Id_Patient', 'userName') // Incluye solo el campo userName del paciente
+      .populate('Id_Doctor', 'userName') // Incluye solo el campo userName del doctor
+      .populate('Id_Appointment', 'Date_Appointment'); // Incluye solo la fecha de la cita
+
+    if (!prescriptions || prescriptions.length === 0) {
+      return res.status(404).json({ message: 'No prescriptions found for this doctor' });
+    }
+
+    res.status(200).json(prescriptions);
+  } catch (error) {
+    console.error('Error fetching prescriptions by doctor:', error);
+    res.status(500).json({ message: 'Error fetching prescriptions', error: error.message });
+  }
+};
+
+/**
+ * @swagger
+ * /prescriptions/patient/{id}:
+ *   get:
+ *     summary: Obtiene todas las prescripciones de un paciente por ID
+ *     tags: [Prescripciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: ID del paciente
+ *     responses:
+ *       200:
+ *         description: Lista de prescripciones del paciente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   Date_Issue:
+ *                     type: string
+ *                     format: date
+ *                   Patient:
+ *                     type: string
+ *                   Age:
+ *                     type: number
+ *                   Medicine:
+ *                     type: string
+ *                   Prescription:
+ *                     type: string
+ *                   Id_Appointment:
+ *                     type: string
+ *       404:
+ *         description: No se encontraron prescripciones para este paciente
+ *       500:
+ *         description: Error al obtener prescripciones del paciente
+ */
+exports.getPrescriptionsByPatient = async (req, res) => {
+  try {
+    const patientId = req.params.id;
+    const prescriptions = await Prescription.find({ Id_Patient: patientId })
+      .populate('Id_Patient', 'userName') // Incluye solo el campo userName del paciente
+      .populate('Id_Doctor', 'userName') // Incluye solo el campo userName del doctor
+      .populate('Id_Appointment', 'Date_Appointment'); // Incluye solo la fecha de la cita
+
+    if (!prescriptions || prescriptions.length === 0) {
+      return res.status(404).json({ message: 'No prescriptions found for this patient' });
+    }
+
+    res.status(200).json(prescriptions);
+  } catch (error) {
+    console.error('Error fetching prescriptions by patient:', error);
+    res.status(500).json({ message: 'Error fetching prescriptions', error: error.message });
+  }
+};
