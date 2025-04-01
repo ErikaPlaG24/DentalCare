@@ -22,12 +22,14 @@ const LoginForm = () => {
 
       // Redirige según el rol del usuario desde el contexto
       if (user.role === 'Admin') {
-        router.push('/dashboard');
+        router.push('/HomeAdmin');
       } else if (user.role === 'Doctor') {
-        router.push('/catalogs');
+        router.push('/DoctorDashboard');
       } else if (user.role === 'Patient') {
         router.push('/dashboard');
-      } else {
+      } else if (user.role === 'Assistent') {
+        router.push('/assistent');
+      }else {
         router.push('/dashboard'); // Página por defecto
       }
     } catch (error) {

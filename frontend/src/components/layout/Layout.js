@@ -14,7 +14,7 @@ const Layout = ({ children }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <NavBar />
+      
     
       <Container component="main" sx={{ flexGrow: 1 }}>
         {error && (

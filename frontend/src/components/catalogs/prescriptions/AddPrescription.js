@@ -98,6 +98,9 @@ const AddPrescription = () => {
     setFormData({ ...formData, Id_Appointment: value ? value._id : '' });
   };
 
+    const handleBack = () => {
+    router.back(); // Redirige a la página anterior
+  };
   useEffect(() => {
     const isValid =
       formData.Patient &&
