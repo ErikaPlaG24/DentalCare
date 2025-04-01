@@ -153,7 +153,7 @@ const EditAppointment = () => {
       const updatedAppointment = await updateAppointment(id, updatedData); // Pasa el `id` como parámetro
       if (updatedAppointment) {
         setError('');
-        router.push('/catalogs/appointments');
+        router.push('/assistent'); // Redirige a la lista de citas
       } else {
         setError('Error al actualizar la cita.');
       }

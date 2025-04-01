@@ -20,6 +20,7 @@ const Asisstent = () => {
             position: 'fixed',
             width: '200px',
             backgroundColor: '#A8E6CF',
+            
           }}
         >
           {/* Botón que redirige al catálogo de actividades */}

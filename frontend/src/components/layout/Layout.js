@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import NavBar from './Navbar';
-import Footer from './Footer';
+
 
 import { Container, Typography, Box } from '@mui/material';
 
@@ -26,7 +26,7 @@ const Layout = ({ children }) => {
         )}
         {React.cloneElement(children, { handleError })}
       </Container>
-      <Footer />
+      
     </div>
   );
 };
