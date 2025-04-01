@@ -5,6 +5,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { getActivities, deleteActivity } from '../../../services/activities';
 import { AppBar, Toolbar } from '@mui/material';
+import { Box } from '@mui/system';
 
 const stateMapping = {
   pendiente: 'Pendiente',
@@ -67,56 +68,80 @@ const ActivityList = () => {
   };
 
   return (
-    <Container>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Activities
-      </Typography>
-      <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
-        Add New Activity
-      </Button>
-      {loading ? (
-        <Typography>Loading...</Typography>
-      ) : (
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Actions</TableCell>
-                <TableCell>Id user</TableCell>
-                <TableCell>Name</TableCell>
-                <TableCell>Message</TableCell>
-                <TableCell>Status</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {activities.map((activity) => (
-                <TableRow key={activity._id}>
-                  <TableCell>
-                    <IconButton
-                      color="primary"
-                      onClick={() => handleEdit(activity._id)} // Usa _id en lugar de idActivity
-                      sx={{ mr: 1 }}
-                    >
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton
-                      color="error"
-                      onClick={() => handleDelete(activity._id)} // Usa _id en lugar de idActivity
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
-                  <TableCell>{activity.id_user}</TableCell>
-                  <TableCell>{activity.name}</TableCell>
-                  <TableCell>{activity.message}</TableCell>
-                  <TableCell>{stateMapping[activity.status]}</TableCell>
+    <Box sx={{ display: 'flex' }}>
+      {/* Barra lateral */}
+      <AppBar position="fixed" sx={{ width: '200px', backgroundColor: '#A8E6CF' }}>
+        <Toolbar
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-start', // Alinea los elementos al inicio
+            alignItems: 'center', // Centra los elementos horizontalmente
+            height: '100vh',
+            top: '64px', 
+            flexDirection: 'column',
+            left: '0',
+            position: 'fixed',
+            width: '200px',
+            backgroundColor: '#A8E6CF',
+          }}
+        >
+          <Button
+            variant="contained"
+            color="primary"
+            sx={{ mb: 2, mt: 4 }}
+            onClick={() => router.push('/assistent')} // Redirige al asistente
+          >
+            Appointments
+          </Button>
+        </Toolbar>
+      </AppBar>
+
+      {/* Contenido principal */}
+      <Container sx={{ marginLeft: '220px', paddingTop: '20px' }}>
+        <Typography variant="h4" component="h1" gutterBottom>
+          Activities
+        </Typography>
+        <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
+          Add New Activity
+        </Button>
+
+        {loading ? (
+          <Typography>Loading...</Typography>
+        ) : (
+          <TableContainer component={Paper}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Actions</TableCell>
+                  <TableCell>Id user</TableCell>
+                  <TableCell>Name</TableCell>
+                  <TableCell>Message</TableCell>
+                  <TableCell>Status</TableCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      )}
-    </Container>
+              </TableHead>
+              <TableBody>
+                {activities.map((activity) => (
+                  <TableRow key={activity._id}>
+                    <TableCell>
+                      <IconButton color="primary" onClick={() => handleEdit(activity._id)} sx={{ mr: 1 }}>
+                        <EditIcon />
+                      </IconButton>
+                      <IconButton color="error" onClick={() => handleDelete(activity._id)}>
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
+                    <TableCell>{activity.id_user}</TableCell>
+                    <TableCell>{activity.name}</TableCell>
+                    <TableCell>{activity.message}</TableCell>
+                    <TableCell>{stateMapping[activity.status]}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+      </Container>
+    </Box>
   );
 };
 

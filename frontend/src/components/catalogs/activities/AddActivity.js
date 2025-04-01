@@ -106,6 +106,7 @@ const AddActivity = () => {
   };
 
   return (
+    
     <Box sx={{ display: 'flex' }}>
 
       {/* Contenido principal */}

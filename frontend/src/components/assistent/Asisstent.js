@@ -26,7 +26,7 @@ const Asisstent = () => {
           <Button
             variant="contained"
             color="primary"
-            sx={{ mb: 2 }} // Margen inferior para separar el botón de otros elementos
+            sx={{ mb: 2, mt: 4 }} // Margen inferior para separar el botón de otros elementos
             onClick={() => router.push('/catalogs/activity')} // Redirige al catálogo de actividades
           >
             Activities
