@@ -9,17 +9,29 @@ const LoginForm = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const router = useRouter();
-  const { login } = useContext(AuthContext);
+  const { login, user } = useContext(AuthContext); // Obtén el usuario y la función login del contexto
 
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
       const data = await loginUser(email, password);
+      console.log('Login response:', data); // Verifica qué datos devuelve el backend
       document.cookie = `token=${data.token}; path=/`;
       document.cookie = `refreshToken=${data.refreshToken}; path=/`;
-      login(data.token);
-      router.push('/dashboard');
+      login(data.token); // Llama a la función login del contexto para establecer el usuario
+
+      // Redirige según el rol del usuario desde el contexto
+      if (user.role === 'Admin') {
+        router.push('/dashboard');
+      } else if (user.role === 'Doctor') {
+        router.push('/catalogs');
+      } else if (user.role === 'Patient') {
+        router.push('/dashboard');
+      } else {
+        router.push('/dashboard'); // Página por defecto
+      }
     } catch (error) {
+      console.error('Login error:', error); // Registra el error en la consola
       setError(error.response?.data?.message || 'Login failed');
     }
   };
