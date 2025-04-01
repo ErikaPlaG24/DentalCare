@@ -107,31 +107,6 @@ const AddActivity = () => {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      {/* Barra lateral */}
-      <AppBar position="static">
-        <Toolbar
-          sx={{
-            display: 'flex',
-            justifyContent: 'flex-start',
-            alignItems: 'center',
-            height: '100vh',
-            flexDirection: 'column',
-            left: '0',
-            position: 'fixed',
-            width: '200px',
-            backgroundColor: '#A8E6CF',
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ mb: 2 }}
-            onClick={() => router.push('/catalogs/activity')}
-          >
-            Activities
-          </Button>
-        </Toolbar>
-      </AppBar>
 
       {/* Contenido principal */}
       <Container maxWidth="sm" sx={{ marginLeft: '200px' }}>
