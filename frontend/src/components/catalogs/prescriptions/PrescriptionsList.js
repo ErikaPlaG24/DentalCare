@@ -1,26 +1,51 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { useRouter } from 'next/router';
-import { Container, Typography, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton } from '@mui/material';
+import {
+  Container,
+  Typography,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  IconButton,
+} from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { getAllContacts, deleteContact } from '../../../api/contactApi';
+import DownloadIcon from '@mui/icons-material/Download';
+import { getPrescriptionsByPatient, getPrescriptionsByDoctor, deletePrescription } from '../../../services/prescription';
+import { AuthContext } from '../../../context/authcontext';
+import jsPDF from 'jspdf';
 
-const ContactList = () => {
+const PrescriptionsList = () => {
   const router = useRouter();
-  const [contacts, setContacts] = useState([]);
+  const { user } = useContext(AuthContext);
+  const [prescriptions, setPrescriptions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (user?.id && user?.role) {
+      fetchData(user.id, user.role);
+    } else {
+      console.error('User is not authenticated or missing required data');
+      router.push('/auth/login');
+    }
+  }, [user]);
 
-  const fetchData = async () => {
+  const fetchData = async (userId, role) => {
     setLoading(true);
     try {
-      const result = await getAllContacts();
-      setContacts(result);
+      const result = role === 'Patient' 
+        ? await getPrescriptionsByPatient(userId) 
+        : role === 'Doctor' 
+        ? await getPrescriptionsByDoctor(userId) 
+        : [];
+      setPrescriptions(result || []);
     } catch (error) {
-      console.error('Error fetching contacts:', error);
+      console.error('Error fetching prescriptions:', error);
     } finally {
       setLoading(false);
     }
@@ -28,34 +53,36 @@ const ContactList = () => {
 
   const handleDelete = async (id) => {
     try {
-      await deleteContact(id);
-      fetchData();
+      await deletePrescription(id);
+      user && fetchData(user.id, user.role);
     } catch (error) {
-      console.error('Error deleting contact:', error);
+      console.error('Error deleting prescription:', error);
     }
-  };
+  };  
+  const handleNavigation = (path) => router.push(path);
 
-  const handleAdd = () => {
-    router.push('/catalogs/contacts/add');
-  };
-
-  const handleEdit = (id) => {
-    router.push(`/catalogs/contacts/edit/${id}`);
-  };
-
-  const handleBack = () => {
-    router.back();
+  const generatePDF = (prescription) => {
+    const doc = new jsPDF();
+    doc.setFontSize(18).text('Prescription Details', 10, 10);
+    doc.setFontSize(12);
+    doc.text(`Patient: ${prescription.Id_Patient?.userName || 'N/A'}`, 10, 30);
+    doc.text(`Age: ${prescription.Age || 'N/A'}`, 10, 40);
+    doc.text(`Doctor: ${prescription.Id_Doctor?.userName || 'N/A'}`, 10, 50);
+    doc.text(`Medication: ${prescription.Medicine || 'N/A'}`, 10, 60);
+    doc.text(`Instructions: ${prescription.Prescription || 'N/A'}`, 10, 70);
+    doc.text(`Appointment Date: ${prescription.Id_Appointment?.Date_Appointment ? new Date(prescription.Id_Appointment.Date_Appointment).toLocaleDateString() : 'N/A'}`, 10, 80);
+    doc.save(`Prescription_${prescription.Id_Patient?.userName || 'Unknown'}.pdf`);
   };
 
   return (
     <Container>
       <Typography variant="h4" component="h1" gutterBottom>
-        Contacts
+        My Prescriptions
       </Typography>
-      <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
-        Add New Contact
+      <Button variant="contained" color="primary" onClick={() => handleNavigation('/catalogs/prescription/add')} sx={{ mb: 2 }}>
+        Add New Prescription
       </Button>
-      <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mb: 2, ml: 2 }}>
+      <Button variant="outlined" color="secondary" onClick={() => router.back()} sx={{ mb: 2, ml: 2 }}>
         Back
       </Button>
       {loading ? (
@@ -66,29 +93,38 @@ const ContactList = () => {
             <TableHead>
               <TableRow>
                 <TableCell>Actions</TableCell>
-                <TableCell>Name</TableCell>
-                <TableCell>Position</TableCell>
-                <TableCell>Email</TableCell>
-                <TableCell>Phone</TableCell>
-                <TableCell>Notes</TableCell>
+                <TableCell>Patient</TableCell>
+                <TableCell>Age</TableCell>
+                <TableCell>Doctor</TableCell>
+                <TableCell>Medication</TableCell>
+                <TableCell>Instructions</TableCell>
+                <TableCell>Appointment Date</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {contacts.map((contact) => (
-                <TableRow key={contact.idContact}>
+              {prescriptions.map((prescription) => (
+                <TableRow key={prescription._id}>
                   <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(contact.idContact)} sx={{ mr: 1 }}>
+                    <IconButton color="primary" onClick={() => handleNavigation(`/catalogs/prescription/edit/${prescription._id}`)}>
                       <EditIcon />
                     </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(contact.idContact)}>
+                    <IconButton color="error" onClick={() => handleDelete(prescription._id)}>
                       <DeleteIcon />
                     </IconButton>
+                    <IconButton color="success" onClick={() => generatePDF(prescription)}>
+                      <DownloadIcon />
+                    </IconButton>
                   </TableCell>
-                  <TableCell>{contact.name}</TableCell>
-                  <TableCell>{contact.position}</TableCell>
-                  <TableCell>{contact.email}</TableCell>
-                  <TableCell>{contact.phone}</TableCell>
-                  <TableCell>{contact.notes}</TableCell>
+                  <TableCell>{prescription.Id_Patient?.userName || 'N/A'}</TableCell>
+                  <TableCell>{prescription.Age || 'N/A'}</TableCell>
+                  <TableCell>{prescription.Id_Doctor?.userName || 'N/A'}</TableCell>
+                  <TableCell>{prescription.Medicine || 'N/A'}</TableCell>
+                  <TableCell>{prescription.Prescription || 'N/A'}</TableCell>
+                  <TableCell>
+                    {prescription.Id_Appointment?.Date_Appointment
+                      ? new Date(prescription.Id_Appointment.Date_Appointment).toLocaleDateString()
+                      : 'N/A'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -99,4 +135,4 @@ const ContactList = () => {
   );
 };
 
-export default ContactList;
+export default PrescriptionsList;

@@ -1,6 +1,8 @@
-export const createUser = async (userData) => {
+import api from '../config/services';
+
+export const addPrescription = async (prescriptionData) => {
     try {
-      const response = await api.post('/users', userData);
+      const response = await api.post('/prescriptions', prescriptionData);
       return response.data;
     } catch (error) {
       throw error;
@@ -19,7 +21,7 @@ export const createUser = async (userData) => {
 
   export const getPrescriptionById = async (prescriptionId) => {
     try {
-      const response = await api.get(/prescriptions/${prescriptionId});
+      const response = await api.get(`/prescriptions/${prescriptionId}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -28,7 +30,7 @@ export const createUser = async (userData) => {
 
   export const updatePrescription = async (prescriptionId, prescriptionData) => {
     try {
-      const response = await api.put(/prescriptions/${prescriptionId}, prescriptionData);
+      const response = await api.put(`/prescriptions/${prescriptionId}`, prescriptionData);
       return response.data;
     } catch (error) {
       throw error;
@@ -37,7 +39,7 @@ export const createUser = async (userData) => {
 
   export const deletePrescription = async (prescriptionId) => {
     try {
-      await api.delete(/prescriptions/${prescriptionId});
+      await api.delete(`/prescriptions/${prescriptionId}`);
     } catch (error) {
       throw error;
     }
@@ -45,7 +47,25 @@ export const createUser = async (userData) => {
 
   export const getPrescriptionsByUser = async (userId) => {
     try {
-      const response = await api.get(/users/${userId});
+      const response = await api.get(`/users/${userId}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  export const getPrescriptionsByDoctor = async (doctorId) => {
+    try {
+      const response = await api.get(`/prescriptions/doctor/${doctorId}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  };
+  
+  export const getPrescriptionsByPatient = async (patientId) => {
+    try {
+      const response = await api.get(`/prescriptions/patient/${patientId}`);
       return response.data;
     } catch (error) {
       throw error;
