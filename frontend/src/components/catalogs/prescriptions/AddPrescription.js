@@ -4,14 +4,14 @@ import { Container, TextField, Button, Typography, Box, Alert, Autocomplete } fr
 import { addPrescription } from '../../../services/prescription';
 import { getPatients } from '../../../services/users';
 import { getAppointmentsByPatient } from '../../../services/appointment';
-import { getUserById } from '../../../services/users'; // Importa la función para obtener los detalles del doctor
+import { getUserById } from '../../../services/users';
 import Loading from '../../common/Loading';
-import { AuthContext } from '../../../context/authcontext'; // Importa el contexto de autenticación
-import jsPDF from 'jspdf'; // Importa jsPDF para generar el PDF
+import { AuthContext } from '../../../context/authcontext';
+import jsPDF from 'jspdf';
 
 const AddPrescription = () => {
   const router = useRouter();
-  const { user } = useContext(AuthContext); // Obtén el usuario autenticado desde el contexto
+  const { user } = useContext(AuthContext);
   const [formData, setFormData] = useState({
     Patient: '',
     Id_Patient: '',
@@ -19,37 +19,34 @@ const AddPrescription = () => {
     Medicine: '',
     Prescription: '',
     Id_Appointment: '',
-    Id_Doctor: '', // Agrega el campo Id_Doctor
+    Id_Doctor: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isFormValid, setIsFormValid] = useState(false);
   const [patients, setPatients] = useState([]);
   const [appointments, setAppointments] = useState([]);
-  const [doctorName, setDoctorName] = useState(''); // Almacena el nombre del doctor
+  const [doctorName, setDoctorName] = useState('');
 
-  // Verifica si el usuario está autenticado y es un doctor
+  // Set doctor ID when user is available
   useEffect(() => {
-    if (!user || !user.id || user.role !== 'Doctor') {
-      console.error('User is not authenticated or not authorized');
-      router.push('/auth/login'); // Redirige al inicio de sesión si el usuario no está autenticado o no es un doctor
-    } else {
-      setFormData((prev) => ({ ...prev, Id_Doctor: user.id })); // Asigna automáticamente el ID del doctor
-      fetchDoctorName(user.id); // Obtén el nombre del doctor
+    if (user && user.id) {
+      setFormData((prev) => ({ ...prev, Id_Doctor: user.id }));
+      fetchDoctorName(user.id);
     }
   }, [user]);
 
   const fetchDoctorName = async (doctorId) => {
     try {
-      const doctor = await getUserById(doctorId); // Obtén los detalles del doctor desde el backend
-      setDoctorName(doctor.userName || 'N/A'); // Almacena el nombre del doctor
+      const doctor = await getUserById(doctorId);
+      setDoctorName(doctor.userName || 'N/A');
     } catch (error) {
       console.error('Error fetching doctor name:', error);
       setDoctorName('N/A');
     }
   };
 
-  // Obtiene la lista de pacientes al cargar el componente
+  // Get patients list
   useEffect(() => {
     fetchPatients();
   }, []);
@@ -98,9 +95,10 @@ const AddPrescription = () => {
     setFormData({ ...formData, Id_Appointment: value ? value._id : '' });
   };
 
-    const handleBack = () => {
-    router.back(); // Redirige a la página anterior
+  const handleBack = () => {
+    router.back();
   };
+
   useEffect(() => {
     const isValid =
       formData.Patient &&
@@ -123,20 +121,14 @@ const AddPrescription = () => {
 
   const generatePDF = (prescription) => {
     const doc = new jsPDF();
-
-    // Título del documento
     doc.setFontSize(18);
     doc.text('Prescription Details', 10, 10);
-
-    // Detalles de la prescripción
     doc.setFontSize(12);
     doc.text(`Patient: ${prescription.Patient}`, 10, 30);
     doc.text(`Age: ${prescription.Age}`, 10, 40);
-    doc.text(`Doctor: ${doctorName}`, 10, 50); // Usa el nombre del doctor obtenido del backend
+    doc.text(`Doctor: ${doctorName}`, 10, 50);
     doc.text(`Medication: ${prescription.Medicine}`, 10, 60);
     doc.text(`Instructions: ${prescription.Prescription}`, 10, 70);
-
-    // Mostrar la fecha de la cita
     doc.text(
       `Appointment Date: ${
         prescription.AppointmentDate
@@ -146,8 +138,6 @@ const AddPrescription = () => {
       10,
       80
     );
-
-    // Guardar el archivo PDF
     doc.save(`Prescription_${prescription.Patient}.pdf`);
   };
 
@@ -165,21 +155,18 @@ const AddPrescription = () => {
         Medicine: formData.Medicine,
         Prescription: formData.Prescription,
         Id_Appointment: formData.Id_Appointment,
-        Id_Doctor: formData.Id_Doctor, // Incluye el ID del doctor
+        Id_Doctor: formData.Id_Doctor,
       };
 
-      console.log('Data being sent to backend:', payload);
       const response = await addPrescription(payload);
-      console.log('Response from backend:', response);
 
       if (response.status === 200 || response.status === 201) {
         setError('');
-        // Generar el PDF
         const prescriptionWithAppointment = {
           ...payload,
           AppointmentDate: appointments.find(
             (appointment) => appointment._id === formData.Id_Appointment
-          )?.Date_Appointment, // Obtén la fecha de la cita
+          )?.Date_Appointment,
         };
         generatePDF(prescriptionWithAppointment);
         router.push('/catalogs/prescription');
