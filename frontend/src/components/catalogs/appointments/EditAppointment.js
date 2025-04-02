@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { Container, TextField, Button, Typography, Box, Alert, Autocomplete, MenuItem } from '@mui/material';
+import { Container, TextField, Button, Typography, Alert, Autocomplete, MenuItem, Card, CardContent } from '@mui/material';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { getAppointmentById, updateAppointment, getAvailableSlots } from '../../../services/appointment';
@@ -24,14 +24,10 @@ const EditAppointment = () => {
   const [doctors, setDoctors] = useState([]);
   const [availableTimes, setAvailableTimes] = useState([]);
 
-    useEffect(() => {
+  useEffect(() => {
     if (router.isReady && id) {
       fetchAppointmentData();
       fetchPatientsAndDoctors();
-    } else if (!router.isReady) {
-      console.log('Esperando a que router.query esté listo...');
-    } else {
-      console.warn('El ID no está disponible en router.query.');
     }
   }, [router.isReady, id]);
 
@@ -44,22 +40,19 @@ const EditAppointment = () => {
   const fetchAppointmentData = async () => {
     if (!id) {
       setError('El ID de la cita no está disponible.');
-      console.error('El ID de la cita es undefined.');
       return;
     }
 
     setLoading(true);
     try {
-      console.log('ID enviado al backend:', id); // Inspecciona el ID
       const data = await getAppointmentById(id);
       const [date, time] = data.Date_Appointment.split('T');
       setFormData({
         ...data,
         Date_Appointment: new Date(date),
-        Time_Appointment: time.slice(0, 5), // Extrae la hora en formato HH:mm
+        Time_Appointment: time.slice(0, 5),
       });
     } catch (error) {
-      console.error('Error al obtener los datos de la cita:', error.response?.data || error.message);
       setError('Error al obtener los datos de la cita: ' + (error.response?.data?.message || error.message));
     } finally {
       setLoading(false);
@@ -85,7 +78,6 @@ const EditAppointment = () => {
       const currentDate = new Date();
       const isToday = formData.Date_Appointment.toDateString() === currentDate.toDateString();
 
-      // Filtra los horarios disponibles excluyendo horarios pasados si es hoy
       const filteredSlots = result.availableSlots.filter((slot) => {
         if (isToday) {
           const [hour, minute] = slot.split(':').map(Number);
@@ -98,7 +90,6 @@ const EditAppointment = () => {
 
       setAvailableTimes(filteredSlots || []);
     } catch (error) {
-      console.error('Error al obtener horarios disponibles:', error);
       setAvailableTimes([]);
     }
   };
@@ -129,31 +120,31 @@ const EditAppointment = () => {
     return true;
   };
 
-    const handleUpdate = async () => {
+  const handleUpdate = async () => {
     if (!id) {
       setError('El ID de la cita no está disponible.');
-      console.error('El ID de la cita es undefined.');
       return;
     }
-  
+
     if (!validateForm()) {
       return;
     }
-  
+
     setLoading(true);
     try {
-      const formattedDate = formData.Date_Appointment.toISOString().split('T')[0];
+      const localDate = new Date(formData.Date_Appointment);
+      localDate.setMinutes(localDate.getMinutes() - localDate.getTimezoneOffset());
+
+      const formattedDate = localDate.toISOString().split('T')[0];
       const updatedData = {
         ...formData,
-        Date_Appointment: `${formattedDate}T${formData.Time_Appointment}:00`, // Combina fecha y hora
+        Date_Appointment: `${formattedDate}T${formData.Time_Appointment}:00`,
       };
-  
-      console.log('Actualizando cita:', updatedData);
-  
-      const updatedAppointment = await updateAppointment(id, updatedData); // Pasa el `id` como parámetro
+
+      const updatedAppointment = await updateAppointment(id, updatedData);
       if (updatedAppointment) {
         setError('');
-        router.push('/assistent'); // Redirige a la lista de citas
+        router.push('/assistent');
       } else {
         setError('Error al actualizar la cita.');
       }
@@ -167,6 +158,7 @@ const EditAppointment = () => {
       setLoading(false);
     }
   };
+
   const handleBack = () => {
     router.back();
   };
@@ -176,90 +168,92 @@ const EditAppointment = () => {
       {loading ? (
         <Loading />
       ) : (
-        <Box sx={{ mt: 8 }}>
-          <Typography variant="h4" component="h1" gutterBottom>
-            Editar Cita
-          </Typography>
-          {error && <Alert severity="error">{error}</Alert>}
-          <Autocomplete
-            options={patients}
-            getOptionLabel={(option) => option.userName}
-            value={patients.find((patient) => patient._id === formData.Id_Patient) || null}
-            onChange={handlePatientChange}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Paciente"
-                variant="outlined"
-                fullWidth
-                margin="normal"
-                required
-              />
-            )}
-          />
-          <Autocomplete
-            options={doctors}
-            getOptionLabel={(option) => option.userName}
-            value={doctors.find((doctor) => doctor._id === formData.Id_Doctor) || null}
-            onChange={handleDoctorChange}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Doctor"
-                variant="outlined"
-                fullWidth
-                margin="normal"
-                required
-              />
-            )}
-          />
-          <DatePicker
-            selected={formData.Date_Appointment}
-            onChange={(date) => setFormData({ ...formData, Date_Appointment: date })}
-            inline
-            filterDate={(date) => {
-              const day = date.getDay();
-              return day !== 0 && day !== 6; // Deshabilita domingos (0) y sábados (6)
-            }}
-            minDate={new Date()} // Deshabilita días pasados
-          />
-          <TextField
-            label="Horario"
-            name="Time_Appointment"
-            select
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Time_Appointment || ''}
-            onChange={(e) => setFormData({ ...formData, Time_Appointment: e.target.value })}
-            required
-          >
-            {availableTimes.length > 0 ? (
-              availableTimes.map((time) => (
-                <MenuItem key={time} value={time}>
-                  {time}
-                </MenuItem>
-              ))
-            ) : (
-              <MenuItem disabled>No hay horarios disponibles</MenuItem>
-            )}
-          </TextField>
-          <TextField
-            label="Comentarios"
-            name="Comments"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Comments || ''}
-            onChange={handleChange}
-          />
-          <Button variant="contained" color="primary" onClick={handleUpdate} disabled={loading} sx={{ mt: 2 }}>
-            Actualizar
-          </Button>
-          <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
-            Regresar
-          </Button>
-        </Box>
+        <Card sx={{ borderRadius: 4, boxShadow: 3, mt: 4, p: 2 }}>
+          <CardContent>
+            <Typography variant="h4" component="h1" gutterBottom align="center">
+              Edit Appointment
+            </Typography>
+            {error && <Alert severity="error">{error}</Alert>}
+            <Autocomplete
+              options={patients}
+              getOptionLabel={(option) => option.userName}
+              value={patients.find((patient) => patient._id === formData.Id_Patient) || null}
+              onChange={handlePatientChange}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Patient"
+                  variant="outlined"
+                  fullWidth
+                  margin="normal"
+                  required
+                />
+              )}
+            />
+            <Autocomplete
+              options={doctors}
+              getOptionLabel={(option) => option.userName}
+              value={doctors.find((doctor) => doctor._id === formData.Id_Doctor) || null}
+              onChange={handleDoctorChange}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Doctor"
+                  variant="outlined"
+                  fullWidth
+                  margin="normal"
+                  required
+                />
+              )}
+            />
+            <DatePicker
+              selected={formData.Date_Appointment}
+              onChange={(date) => setFormData({ ...formData, Date_Appointment: date })}
+              inline
+              filterDate={(date) => {
+                const day = date.getDay();
+                return day !== 0 && day !== 6;
+              }}
+              minDate={new Date()}
+            />
+            <TextField
+              label="Time"
+              name="Time_Appointment"
+              select
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.Time_Appointment || ''}
+              onChange={(e) => setFormData({ ...formData, Time_Appointment: e.target.value })}
+              required
+            >
+              {availableTimes.length > 0 ? (
+                availableTimes.map((time) => (
+                  <MenuItem key={time} value={time}>
+                    {time}
+                  </MenuItem>
+                ))
+              ) : (
+                <MenuItem disabled>No available times</MenuItem>
+              )}
+            </TextField>
+            <TextField
+              label="Comments"
+              name="Comments"
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.Comments || ''}
+              onChange={handleChange}
+            />
+            <Button variant="contained" color="primary" onClick={handleUpdate} disabled={loading} sx={{ mt: 2 }}>
+              Update
+            </Button>
+            <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
+              Back
+            </Button>
+          </CardContent>
+        </Card>
       )}
     </Container>
   );

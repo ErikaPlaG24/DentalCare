@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useRouter } from 'next/router';
-import { Container, TextField, Button, Typography, Box, Alert, Autocomplete, MenuItem } from '@mui/material';
+import { Container, TextField, Button, Typography, Box, Alert, Autocomplete, MenuItem, Card, CardContent } from '@mui/material';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { addAppointment, getAvailableSlots } from '../../../services/appointment';
@@ -27,14 +27,17 @@ const AddAppointmentPatient = () => {
   const [selectedTimes, setSelectedTimes] = useState([]);
 
   useEffect(() => {
-    // Establece automáticamente el Id_Patient o Id_Doctor según el rol del usuario
-    if (user) {
-      if (user.role === 'Patient') {
-        setFormData((prev) => ({ ...prev, Id_Patient: user.id }));
-      } else if (user.role === 'Doctor') {
-        setFormData((prev) => ({ ...prev, Id_Doctor: user.id }));
-      }
+    if (!user) {
+      console.warn('Usuario no definido. Esperando...');
+      return; // No intentes acceder a user.role si user es null
     }
+
+    if (user.role === 'Patient') {
+      setFormData((prev) => ({ ...prev, Id_Patient: user.id }));
+    } else if (user.role === 'Doctor') {
+      setFormData((prev) => ({ ...prev, Id_Doctor: user.id }));
+    }
+
     fetchAppointments();
   }, [user]);
 
@@ -141,94 +144,98 @@ const AddAppointmentPatient = () => {
 
   return (
     <Container maxWidth="sm">
-      {loading ? <Loading /> :
-        <Box sx={{ mt: 8 }}>
-          <Typography variant="h4" component="h1" gutterBottom>
-            Add New Appointment
-          </Typography>
-          {error && <Alert severity="error">{error}</Alert>}
-          {user.role !== 'Patient' && (
-            <Autocomplete
-              options={patients}
-              getOptionLabel={(option) => option.userName}
-              onChange={handlePatientChange}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  label="Patient"
-                  variant="outlined"
-                  fullWidth
-                  margin="normal"
-                  required
-                />
-              )}
-            />
-          )}
-          {user.role !== 'Doctor' && (
-            <Autocomplete
-              options={doctors}
-              getOptionLabel={(option) => option.userName}
-              onChange={handleDoctorChange}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  label="Doctor"
-                  variant="outlined"
-                  fullWidth
-                  margin="normal"
-                  required
-                />
-              )}
-            />
-          )}
-          <DatePicker
-            selected={formData.Date_Appointment}
-            onChange={(date) => setFormData({ ...formData, Date_Appointment: date })}
-            inline
-            filterDate={(date) => {
-              const day = date.getDay();
-              return day !== 0 && day !== 6;
-            }}
-            minDate={new Date()}
-          />
-          <TextField
-            label="Time"
-            name="Time_Appointment"
-            select
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Time_Appointment || ''}
-            onChange={(e) => setFormData({ ...formData, Time_Appointment: e.target.value })}
-            required
-          >
-            {availableTimes.length > 0 ? (
-              availableTimes.map((time) => (
-                <MenuItem key={time} value={time}>
-                  {time}
-                </MenuItem>
-              ))
-            ) : (
-              <MenuItem disabled>No available times</MenuItem>
+      {loading ? (
+        <Loading />
+      ) : (
+        <Card sx={{ borderRadius: 4, boxShadow: 3, mt: 4, p: 2 }}>
+          <CardContent>
+            <Typography variant="h4" component="h1" gutterBottom align="center">
+              Add New Appointment
+            </Typography>
+            {error && <Alert severity="error">{error}</Alert>}
+            {user?.role !== 'Patient' && (
+              <Autocomplete
+                options={patients}
+                getOptionLabel={(option) => option.userName}
+                onChange={handlePatientChange}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Patient"
+                    variant="outlined"
+                    fullWidth
+                    margin="normal"
+                    required
+                  />
+                )}
+              />
             )}
-          </TextField>
-          <TextField
-            label="Comments"
-            name="Comments"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Comments}
-            onChange={handleChange}
-          />
-          <Button variant="contained" color="primary" onClick={handleAdd} disabled={loading} sx={{ mt: 2 }}>
-            Add
-          </Button>
-          <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
-            Back
-          </Button>
-        </Box>
-      }
+            {user?.role !== 'Doctor' && (
+              <Autocomplete
+                options={doctors}
+                getOptionLabel={(option) => option.userName}
+                onChange={handleDoctorChange}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Doctor"
+                    variant="outlined"
+                    fullWidth
+                    margin="normal"
+                    required
+                  />
+                )}
+              />
+            )}
+            <DatePicker
+              selected={formData.Date_Appointment}
+              onChange={(date) => setFormData({ ...formData, Date_Appointment: date })}
+              inline
+              filterDate={(date) => {
+                const day = date.getDay();
+                return day !== 0 && day !== 6;
+              }}
+              minDate={new Date()}
+            />
+            <TextField
+              label="Time"
+              name="Time_Appointment"
+              select
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.Time_Appointment || ''}
+              onChange={(e) => setFormData({ ...formData, Time_Appointment: e.target.value })}
+              required
+            >
+              {availableTimes.length > 0 ? (
+                availableTimes.map((time) => (
+                  <MenuItem key={time} value={time}>
+                    {time}
+                  </MenuItem>
+                ))
+              ) : (
+                <MenuItem disabled>No available times</MenuItem>
+              )}
+            </TextField>
+            <TextField
+              label="Comments"
+              name="Comments"
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.Comments}
+              onChange={handleChange}
+            />
+            <Button variant="contained" color="primary" onClick={handleAdd} disabled={loading} sx={{ mt: 2 }}>
+              Add
+            </Button>
+            <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
+              Back
+            </Button>
+          </CardContent>
+        </Card>
+      )}
     </Container>
   );
 };

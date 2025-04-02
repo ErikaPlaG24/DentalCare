@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { Container, Typography, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton } from '@mui/material';
+import { Container, Typography, Button, Card, CardContent, CardActions, Grid, Avatar, IconButton } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { getAppointments, deleteAppointment } from '../../../services/appointment';
@@ -18,10 +18,11 @@ const AppointmentsList = () => {
     setLoading(true);
     try {
       const result = await getAppointments();
-       console.log('Appointments Data:', result); // Verifica los datos aquí
-      setAppointments(result);
+      console.log('Appointments Data:', result); // Verifica los datos aquí
+      setAppointments(Array.isArray(result) ? result : []); // Asegúrate de que sea un array
     } catch (error) {
       console.error('Error fetching appointments:', error);
+      setAppointments([]); // Maneja el error inicializando como un array vacío
     } finally {
       setLoading(false);
     }
@@ -50,55 +51,67 @@ const AppointmentsList = () => {
 
   return (
     <Container>
-      <Typography variant="h4" component="h1" gutterBottom>
+      <Typography variant="h4" component="h1" gutterBottom align="center" sx={{ mt: 4 }}>
         Appointments
       </Typography>
       <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
         Add New Appointment
       </Button>
+      <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mb: 2, ml: 2 }}>
+        Back
+      </Button>
 
       {loading ? (
-        <Typography>Loading...</Typography>
+        <Typography align="center">Loading...</Typography>
+      ) : appointments.length === 0 ? (
+        <Typography align="center">No appointments available.</Typography>
       ) : (
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Actions</TableCell>
-                <TableCell>Patient</TableCell>
-                <TableCell>Doctor</TableCell>
-                <TableCell>Date</TableCell>
-                <TableCell>Time</TableCell>
-                <TableCell>Status</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-  {appointments.map((appointment) =>{ 
-        const appointmentDate = new Date(appointment.Date_Appointment);
-        const date = appointmentDate.toLocaleDateString(); // Extrae la fecha
-        const time = appointmentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); 
-        return(
-    
-    <TableRow key={appointment._id}>
-      <TableCell>
-        <IconButton color="primary" onClick={() => handleEdit(appointment._id)} sx={{ mr: 1 }}>
-          <EditIcon />
-        </IconButton>
-        <IconButton color="error" onClick={() => handleDelete(appointment._id)}>
-          <DeleteIcon />
-        </IconButton>
-      </TableCell>
-      <TableCell>{appointment.Id_Patient?.userName || 'No Patient Assigned'}</TableCell>
-      <TableCell>{appointment.Id_Doctor?.userName || 'No Doctor Assigned'}</TableCell>
-      <TableCell>{date}</TableCell> {/* Muestra solo la fecha */}
-      <TableCell>{time}</TableCell>
-      <TableCell>{appointment.Appointment_status}</TableCell>
-    </TableRow>
-  );
-})}
-</TableBody>
-          </Table>
-        </TableContainer>
+        <Grid container spacing={3} sx={{ mt: 2 }}>
+          {appointments.map((appointment) => {
+            const appointmentDate = new Date(appointment.Date_Appointment);
+            const date = appointmentDate.toLocaleDateString(); // Extrae la fecha
+            const time = appointmentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            return (
+              <Grid item xs={12} sm={6} md={4} key={appointment._id}>
+                <Card sx={{ borderRadius: 4, boxShadow: 3 }}>
+                  <CardContent>
+                    <Grid container spacing={2} alignItems="center">
+                      <Grid item>
+                        <Avatar sx={{ bgcolor: 'primary.main', width: 56, height: 56 }}>
+                          {appointment.Id_Patient?.userName?.charAt(0) || '?'}
+                        </Avatar>
+                      </Grid>
+                      <Grid item xs>
+                        <Typography variant="h6">{appointment.Id_Patient?.userName || 'No Patient Assigned'}</Typography>
+                        <Typography variant="body2" color="textSecondary">
+                          Doctor: {appointment.Id_Doctor?.userName || 'No Doctor Assigned'}
+                        </Typography>
+                      </Grid>
+                    </Grid>
+                    <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
+                      Date: {date || 'Invalid Date'}
+                    </Typography>
+                    <Typography variant="body2" color="textSecondary">
+                      Time: {time || 'Invalid Time'}
+                    </Typography>
+                    <Typography variant="body2" color="textSecondary">
+                      Status: {appointment.Appointment_status || 'Unknown Status'}
+                    </Typography>
+                  </CardContent>
+                  <CardActions>
+                    <IconButton color="primary" onClick={() => handleEdit(appointment._id)}>
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton color="error" onClick={() => handleDelete(appointment._id)}>
+                      <DeleteIcon />
+                    </IconButton>
+                  </CardActions>
+                </Card>
+              </Grid>
+            );
+          })}
+        </Grid>
       )}
     </Container>
   );

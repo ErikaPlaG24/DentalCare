@@ -41,8 +41,8 @@ const AdminNavbar = () => {
             Inicio
           </Button>
 
-          <Button variant="contained" color="primary" href="/HomeAdmin" sx={{ mr: 2 }}>
-            Panel Admin
+          <Button variant="contained" color="primary" href="/catalogs/activity" sx={{ mr: 2 }}>
+            Activities
           </Button>
 
           {/* Icono de perfil */}

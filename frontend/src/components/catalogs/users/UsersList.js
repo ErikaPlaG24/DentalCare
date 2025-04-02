@@ -75,9 +75,7 @@ const UserList = () => {
     router.push(`/catalogs/users/edit/${id}`); // Navega a la página de edición del usuario
   };
 
-  const handleBack = () => {
-    router.back(); // Vuelve a la página anterior
-  };
+
 
   return (
     <Container>
@@ -86,9 +84,6 @@ const UserList = () => {
       </Typography>
       <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
         Add New User
-      </Button>
-      <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mb: 2, ml: 2 }}>
-        Back
       </Button>
       
       <TableContainer component={Paper}>
@@ -124,14 +119,14 @@ const UserList = () => {
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>
-                  <TableCell>{user.userName}</TableCell>
-                  <TableCell>{user.name}</TableCell>
-                  <TableCell>{user.lastname}</TableCell>
-                  <TableCell>{user.phone}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>{user.age}</TableCell>
-                  <TableCell>{roleMapping[user.role]}</TableCell>
-                  <TableCell>{user.status}</TableCell>
+                  <TableCell>{user.userName || 'Unknown'}</TableCell>
+                  <TableCell>{user.name || 'Unknown'}</TableCell>
+                  <TableCell>{user.lastname || 'Unknown'}</TableCell>
+                  <TableCell>{user.phone || 'Unknown'}</TableCell>
+                  <TableCell>{user.email || 'Unknown'}</TableCell>
+                  <TableCell>{user.age || 'Unknown'}</TableCell>
+                  <TableCell>{roleMapping[user.role] || 'Unknown Role'}</TableCell> {/* Manejo de role = null */}
+                  <TableCell>{user.status || 'Unknown'}</TableCell>
                 </TableRow>
               ))
             ) : (

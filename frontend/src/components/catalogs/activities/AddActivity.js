@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { AppBar, Toolbar, Container, TextField, Button, Typography, Box, MenuItem, Alert } from '@mui/material';
+import { Container, TextField, Button, Typography, MenuItem, Alert, Card, CardContent } from '@mui/material';
 import { jwtDecode } from 'jwt-decode'; // Asegúrate de instalar esta biblioteca: npm install jwt-decode
 import { createActivity } from '../../../services/activities';
 import Loading from '../../common/Loading';
@@ -106,16 +106,13 @@ const AddActivity = () => {
   };
 
   return (
-    
-    <Box sx={{ display: 'flex' }}>
-
-      {/* Contenido principal */}
-      <Container maxWidth="sm" sx={{ marginLeft: '200px' }}>
-        {loading ? (
-          <Loading />
-        ) : (
-          <Box sx={{ mt: 8 }}>
-            <Typography variant="h4" component="h1" gutterBottom>
+    <Container maxWidth="sm">
+      {loading ? (
+        <Loading />
+      ) : (
+        <Card sx={{ borderRadius: 4, boxShadow: 3, mt: 4, p: 2 }}>
+          <CardContent>
+            <Typography variant="h4" component="h1" gutterBottom align="center">
               Agregar Nueva Actividad
             </Typography>
             {error && <Alert severity="error">{error}</Alert>}
@@ -161,10 +158,10 @@ const AddActivity = () => {
             <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
               Regresar
             </Button>
-          </Box>
-        )}
-      </Container>
-    </Box>
+          </CardContent>
+        </Card>
+      )}
+    </Container>
   );
 };
 
