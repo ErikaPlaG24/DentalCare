@@ -364,7 +364,7 @@ exports.getAppointmentsByDoctor = async (req, res) => {
       .populate('Id_Doctor', 'userName'); // Incluye el campo userName del doctor
 
     if (appointments.length === 0) {
-      return res.status(404).send({ message: 'No se encontraron citas para este doctor' });
+      return res.status(200).send({ message: 'No se encontraron citas para este doctor' });
     }
     res.status(200).send(appointments);
   } catch (error) {
@@ -420,7 +420,7 @@ exports.getAppointmentsByPatient = async (req, res) => {
       .populate('Id_Patient', 'userName'); // Incluye el campo userName del paciente
 
     if (!appointments || appointments.length === 0) {
-      return res.status(404).send({ message: 'No se encontraron citas para este paciente' });
+      return res.status(200).send({ message: 'No se encontraron citas para este paciente' });
     }
 
     res.status(200).send(appointments);

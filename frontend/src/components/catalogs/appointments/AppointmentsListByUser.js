@@ -12,15 +12,19 @@ const AppointmentsListByUser = () => {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (isAuthenticated && user) {
+    useEffect(() => {
+    if (isAuthenticated && user && user.role) {
       console.log('ID del usuario desde el contexto:', user.id); // Depuración
       console.log('Rol del usuario desde el contexto:', user.role); // Depuración
       fetchData(user.id, user.role);
     } else {
-      console.error('El usuario no está autenticado o no se encontró el ID del usuario.');
+      console.error('El usuario no está autenticado o no tiene un rol definido.');
     }
   }, [isAuthenticated, user]);
+  
+  if (!isAuthenticated || !user) {
+    return <Typography>Loading...</Typography>; // Muestra un mensaje de carga
+  }
 
   const fetchData = async (userId, role) => {
     setLoading(true);

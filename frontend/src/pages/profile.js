@@ -1,18 +1,10 @@
 import React from 'react';
-import EditProfile from '../components/profile/EditProfile';
+import Profile from '../components/profile/Profile';
 import { authMiddleware } from '../utils/auth';
+import ProfileMenu from '../components/layout/ProfileMenu';
 
 const ProfilePage = ({ userId }) => {
-  return <EditProfile userId={userId} />;
+  return <Profile />;
 };
-/*
-export const getServerSideProps = authMiddleware(async (context) => {
-  const { req } = context;
-  const userId = req.user.userId;
 
-  return {
-    props: { userId },
-  };
-});
-*/
 export default ProfilePage;

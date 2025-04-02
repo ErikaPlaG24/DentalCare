@@ -27,13 +27,14 @@ const AddAppointmentByUser = () => {
   const [selectedTimes, setSelectedTimes] = useState([]);
 
   useEffect(() => {
-    // Establece automáticamente el Id_Patient o Id_Doctor según el rol del usuario
-    if (user) {
+    if (user && user.role) {
       if (user.role === 'Patient') {
         setFormData((prev) => ({ ...prev, Id_Patient: user.id }));
       } else if (user.role === 'Doctor') {
         setFormData((prev) => ({ ...prev, Id_Doctor: user.id }));
       }
+    } else {
+      console.error('El usuario no está definido o no tiene un rol.');
     }
     fetchAppointments();
   }, [user]);
