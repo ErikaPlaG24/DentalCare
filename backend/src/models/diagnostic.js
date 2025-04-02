@@ -85,11 +85,6 @@ const diagnosticSchema = new mongoose.Schema({
         ref: 'Appointment',
        
     },
-
-  date: {
-    type: Date,
-    required: true,
-  },
   symptoms: {
     type: String,
     required: true,

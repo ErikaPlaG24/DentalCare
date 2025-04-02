@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 import Cookies from 'js-cookie';
 import jwt from 'jsonwebtoken';
+import { useRouter } from 'next/router';
 
 export const AuthContext = createContext();
 
@@ -32,11 +33,13 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(true);
   };
 
-  const logout = () => {
-    Cookies.remove('token');
-    setUser(null);
-    setIsAuthenticated(false);
-  };
+       const logout = () => {
+      Cookies.remove('token'); // Elimina el token de acceso
+      Cookies.remove('refreshToken'); // Elimina el refreshToken
+      setUser(null); // Restablece el usuario
+      setIsAuthenticated(false); // Cambia el estado de autenticación
+     
+    };
 
   return (
     <AuthContext.Provider value={{ isAuthenticated, user, login, logout }}>

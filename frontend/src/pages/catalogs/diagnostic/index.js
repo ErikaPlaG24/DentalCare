@@ -1,7 +1,7 @@
-import DiagnosticList from '../../../components/catalogs/diagnostics/DiagnosticList';
+import DiagnosticsList from '../../../components/catalogs/diagnostics/DiagnosticsList';
 
 const DiagnosticListPage = () => {
-  return <DiagnosticList />;
+  return <DiagnosticsList />;
 };
 
 export default DiagnosticListPage;

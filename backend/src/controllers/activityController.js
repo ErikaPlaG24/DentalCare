@@ -228,7 +228,7 @@ exports.getActivitiesPerUser = async (req, res) => {
     const activities = await Activity.find({ id_user: req.params.id });
     
     if (activities.length === 0) {
-      return res.status(404).json({ message: 'No se encontraron actividades para este usuario' });
+      return res.status(200).json({ message: 'No se encontraron actividades para este usuario' });
     }
 
     res.status(200).send(activities);
@@ -261,7 +261,7 @@ exports.getActivityById = async (req, res) => {
   try {
     const activity = await Activity.findById(req.params.id);
     if (!activity) {
-      return res.status(404).json({ message: 'Actividad no encontrada' });
+      return res.status(200).json({ message: 'Actividad no encontrada' });
     }
     res.status(200).send(activity);
   } catch (error) {

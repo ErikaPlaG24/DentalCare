@@ -251,7 +251,7 @@ exports.getPrescriptionsByUser = async (req, res) => {
   try {
     const prescriptions = await Prescription.find({ Id_Patient: req.params.id });
     if (prescriptions.length === 0) {
-      return res.status(404).send({ message: 'El usuario no registra recetas, aun jeje' });
+      return res.status(200).send({ message: 'El usuario no registra recetas, aun jeje' });
     }
     res.status(200).send(prescriptions);
   } catch (error) {

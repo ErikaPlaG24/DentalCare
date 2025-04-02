@@ -31,7 +31,7 @@ const hashPassword = async (password) => bcrypt.hash(password, 10);
  */
 exports.createUser = async (req, res, next) => {
   try {
-    const { userName, email, password } = req.body;
+    const { userName, email, password, name, lastname, phone, age, role, status } = req.body;
 
     // Verifica si la contraseña está definida
     if (!password) {
@@ -44,6 +44,12 @@ exports.createUser = async (req, res, next) => {
       userName,
       email,
       password: hashedPassword, // Guarda la contraseña encriptada
+      name, // Incluye los campos opcionales
+      lastname,
+      phone,
+      age,
+      role,
+      status,
     });
 
     await user.save();
