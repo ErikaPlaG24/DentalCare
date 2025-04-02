@@ -21,20 +21,16 @@ const LoginForm = () => {
       login(data.token); // Llama a la función login del contexto para establecer el usuario
 
       // Redirige según el rol del usuario desde el contexto
-      if (user && user.role) {
-        if (user.role === 'Admin') {
-          router.push('/HomeAdmin');
-        } else if (user.role === 'Doctor') {
-          router.push('/DoctorDashboard');
-        } else if (user.role === 'Patient') {
-          router.push('/dashboard');
-        } else if (user.role === 'Assistent') {
-          router.push('/assistent');
-        } else {
-          router.push('/dashboard'); // Página por defecto
-        }
-      } else {
-        console.error('User is not defined or role is missing');
+      if (user.role === 'Admin') {
+        router.push('/HomeAdmin');
+      } else if (user.role === 'Doctor') {
+        router.push('/DoctorDashboard');
+      } else if (user.role === 'Patient') {
+        router.push('/patient');
+      } else if (user.role === 'Assistent') {
+        router.push('/assistent');
+      }else {
+        router.push('/dashboard'); // Página por defecto
       }
     } catch (error) {
       console.error('Login error:', error); // Registra el error en la consola
