@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useContext } from 'react';
-import doctorNavbar from '@/components/doctor/doctorNavbar';
 
 
 import { useRouter } from 'next/router';

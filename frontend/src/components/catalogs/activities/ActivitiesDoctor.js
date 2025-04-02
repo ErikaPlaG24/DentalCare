@@ -6,7 +6,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { getActivities, deleteActivity } from '../../../services/activities';
 import { AppBar, Toolbar } from '@mui/material';
 import { Box } from '@mui/system';
-import { AuthContext } from '../../../context/authcontext'; // Importa el contexto de autenticación
+import { AuthContext } from '../../../context/authcontext'; // Importa el contexto de autenticación}
+import DoctorNavbar from '@/components/doctor/doctorNavbar';
 
 const stateMapping = {
   pendiente: 'Pendiente',
@@ -70,6 +71,8 @@ const ActivitiesDoctor = () => {
   };
 
   return (
+    
+
     <Box sx={{ display: 'flex' }}>
       {/* Barra lateral */}
       <AppBar position="fixed" sx={{ width: '200px', backgroundColor: '#A8E6CF' }}>

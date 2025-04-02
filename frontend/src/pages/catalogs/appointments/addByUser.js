@@ -3,6 +3,7 @@ import AddAppointmentByUser from '../../../components/catalogs/appointments/AddA
 
 const AddAppointmentByUserPage = () => {
   return <AddAppointmentByUser />;
+  
 };
 
 export default AddAppointmentByUserPage;
