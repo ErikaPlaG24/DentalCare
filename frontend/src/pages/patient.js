@@ -5,8 +5,6 @@ import Patient from '../components/patient/patient';
 const PatientPage = () => {
   return (
     
-
-    
   <Patient />);
 };
 

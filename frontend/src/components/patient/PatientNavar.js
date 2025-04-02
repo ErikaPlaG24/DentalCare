@@ -40,7 +40,7 @@ const PatientNavbar = () => {
     Prescriptions
   </Button>
 
-  <Button variant="contained" color="primary" href="/assistent" sx={{ mr: 2 }}>
+  <Button variant="contained" color="primary" href="/patient" sx={{ mr: 2 }}>
     My Appointments
   </Button>
 

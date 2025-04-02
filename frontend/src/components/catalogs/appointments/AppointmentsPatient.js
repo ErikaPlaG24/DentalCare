@@ -73,9 +73,6 @@ const AppointmentsPatient = () => {
       <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
         Add New Appointment
       </Button>
-      <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mb: 2, ml: 2 }}>
-        Back
-      </Button>
       {loading ? (
         <Typography>Loading...</Typography>
       ) : (

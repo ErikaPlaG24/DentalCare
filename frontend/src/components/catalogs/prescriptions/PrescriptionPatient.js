@@ -68,9 +68,7 @@ const PrescriptionsPatient = () => {
     }
   };
 
-  const handleAdd = () => {
-    router.push('/catalogs/prescription/add');
-  };
+ 
 
   const handleEdit = (id) => {
     router.push(`/catalogs/prescription/edit/${id}`);
