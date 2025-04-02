@@ -26,7 +26,7 @@ const LoginForm = () => {
       } else if (user.role === 'Doctor') {
         router.push('/DoctorDashboard');
       } else if (user.role === 'Patient') {
-        router.push('/dashboard');
+        router.push('/patient');
       } else if (user.role === 'Assistent') {
         router.push('/assistent');
       }else {

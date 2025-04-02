@@ -12,37 +12,35 @@ import {
   TableRow,
   Paper,
   IconButton,
+  CircularProgress,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import DownloadIcon from '@mui/icons-material/Download'; // Icono para el botón de descarga
+import DownloadIcon from '@mui/icons-material/Download';
 import { getPrescriptionsByPatient, getPrescriptionsByDoctor, deletePrescription } from '../../../services/prescription';
-import { AuthContext } from '../../../context/authcontext'; // Importa el contexto de autenticación
-import jsPDF from 'jspdf'; // Importa jsPDF para generar el PDF
+import { AuthContext } from '../../../context/authcontext';
+import jsPDF from 'jspdf';
 
 const PrescriptionsList = () => {
   const router = useRouter();
-  const { user } = useContext(AuthContext); // Obtén el usuario autenticado desde el contexto
+  const { user } = useContext(AuthContext);
   const [prescriptions, setPrescriptions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user && user.id && user.role) {
-      fetchData(user.id, user.role); // Llama a la función para obtener las prescripciones según el rol
-    } else {
-      console.error('User is not authenticated or missing required data');
-      router.push('/auth/login'); // Redirige al inicio de sesión si no hay usuario autenticado
+    if (user?.role) {
+      fetchData(user.id, user.role);
     }
   }, [user]);
 
-    const fetchData = async (userId, role) => {
+  const fetchData = async (userId, role) => {
     setLoading(true);
     try {
       let result = [];
       if (role === 'Patient') {
-        result = await getPrescriptionsByPatient(userId); // Llama al controlador para pacientes
+        result = await getPrescriptionsByPatient(userId);
       } else if (role === 'Doctor') {
-        result = await getPrescriptionsByDoctor(userId); // Llama al controlador para doctores
+        result = await getPrescriptionsByDoctor(userId);
       } else {
         console.error('Unsupported role:', role);
       }
@@ -50,7 +48,7 @@ const PrescriptionsList = () => {
     } catch (error) {
       if (error.response && error.response.status === 404) {
         console.warn('No prescriptions found for this user.');
-        setPrescriptions([]); // Establece una lista vacía si no hay prescripciones
+        setPrescriptions([]);
       } else {
         console.error('Error fetching prescriptions:', error);
       }
@@ -58,11 +56,12 @@ const PrescriptionsList = () => {
       setLoading(false);
     }
   };
+
   const handleDelete = async (id) => {
     try {
       await deletePrescription(id);
       if (user) {
-        fetchData(user.id, user.role); // Recarga las prescripciones del usuario autenticado
+        fetchData(user.id, user.role);
       }
     } catch (error) {
       console.error('Error deleting prescription:', error);
@@ -70,33 +69,23 @@ const PrescriptionsList = () => {
   };
 
   const handleAdd = () => {
-    router.push('/catalogs/prescription/add'); // Navega al formulario de creación de prescripciones
+    router.push('/catalogs/prescription/add');
   };
 
   const handleEdit = (id) => {
-    router.push(`/catalogs/prescription/edit/${id}`); // Navega al formulario de edición de prescripciones
-  };
-
-  const handleBack = () => {
-    router.back();
+    router.push(`/catalogs/prescription/edit/${id}`);
   };
 
   const generatePDF = (prescription) => {
     const doc = new jsPDF();
-
-    // Título del documento
     doc.setFontSize(18);
     doc.text('Prescription Details', 10, 10);
-
-    // Detalles de la prescripción
     doc.setFontSize(12);
     doc.text(`Patient: ${prescription.Id_Patient?.userName || 'N/A'}`, 10, 30);
     doc.text(`Age: ${prescription.Age}`, 10, 40);
     doc.text(`Doctor: ${prescription.Id_Doctor?.userName || 'N/A'}`, 10, 50);
     doc.text(`Medication: ${prescription.Medicine}`, 10, 60);
     doc.text(`Instructions: ${prescription.Prescription}`, 10, 70);
-
-    // Mostrar la fecha de la cita
     doc.text(
       `Appointment Date: ${
         prescription.Id_Appointment?.Date_Appointment
@@ -106,8 +95,6 @@ const PrescriptionsList = () => {
       10,
       80
     );
-
-    // Guardar el archivo PDF
     doc.save(`Prescription_${prescription.Id_Patient?.userName || 'Unknown'}.pdf`);
   };
 
@@ -123,8 +110,8 @@ const PrescriptionsList = () => {
         Back
       </Button>
       {loading ? (
-        <Typography>Loading...</Typography>
-      ) : prescriptions.length === 0 ? ( // Verifica si no hay prescripciones
+        <CircularProgress />
+      ) : prescriptions.length === 0 ? (
         <Typography>No prescriptions available.</Typography>
       ) : (
         <TableContainer component={Paper}>
@@ -160,7 +147,7 @@ const PrescriptionsList = () => {
                     </IconButton>
                     <IconButton
                       color="success"
-                      onClick={() => generatePDF(prescription)} // Llama a la función para generar el PDF
+                      onClick={() => generatePDF(prescription)}
                     >
                       <DownloadIcon />
                     </IconButton>
