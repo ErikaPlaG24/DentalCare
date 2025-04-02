@@ -11,7 +11,7 @@ const LoginForm = () => {
   const router = useRouter();
   const { login, user } = useContext(AuthContext); // Obtén el usuario y la función login del contexto
 
-  const handleLogin = async (e) => {
+   const handleLogin = async (e) => {
     e.preventDefault();
     try {
       const data = await loginUser(email, password);
@@ -19,33 +19,46 @@ const LoginForm = () => {
       document.cookie = `token=${data.token}; path=/`;
       document.cookie = `refreshToken=${data.refreshToken}; path=/`;
       login(data.token); // Llama a la función login del contexto para establecer el usuario
-
-      // Redirige según el rol del usuario desde el contexto
-      if (user.role === 'Admin') {
-        router.push('/HomeAdmin');
-      } else if (user.role === 'Doctor') {
-        router.push('/DoctorDashboard');
-      } else if (user.role === 'Patient') {
-        router.push('/patient');
-      } else if (user.role === 'Assistent') {
-        router.push('/assistent');
-      }else {
-        router.push('/dashboard'); // Página por defecto
-      }
+  
+      // Espera a que el rol esté disponible antes de redirigir
+      const checkRoleAndRedirect = () => {
+        const role = user?.role; // Obtén el rol del usuario
+        if (!role) {
+          console.log('Rol aún no disponible. Esperando...');
+          setTimeout(checkRoleAndRedirect, 100); // Reintenta después de 100ms
+          return;
+        }
+  
+        // Redirige según el rol del usuario
+        switch (role) {
+          case 'Admin':
+            router.push('/HomeAdmin');
+            break;
+          case 'Doctor':
+            router.push('/DoctorDashboard');
+            break;
+          case 'Patient':
+            router.push('/patient');
+            break;
+          case 'Assistent':
+            router.push('/assistent');
+            break;
+          default:
+            router.push('/dashboard'); // Página por defecto
+            break;
+        }
+      };
+  
+      checkRoleAndRedirect(); // Llama a la función para verificar el rol y redirigir
     } catch (error) {
       console.error('Login error:', error); // Registra el error en la consola
-      setError(error.response?.data?.message || 'Login failed');
+      setError(null); // No muestra errores al usuario
     }
   };
 
   return (
     <Container maxWidth="sm">
       <Box sx={{ mt: 4 }}>
-        {error && (
-          <Typography variant="body1" color="error" gutterBottom>
-            {error}
-          </Typography>
-        )}
         <form onSubmit={handleLogin}>
           <TextField
             label="Email"

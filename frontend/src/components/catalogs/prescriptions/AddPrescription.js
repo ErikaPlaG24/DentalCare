@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useRouter } from 'next/router';
-import { Container, TextField, Button, Typography, Box, Alert, Autocomplete } from '@mui/material';
+import { Container, TextField, Button, Typography, Alert, Autocomplete, Card, CardContent } from '@mui/material';
 import { addPrescription } from '../../../services/prescription';
 import { getPatients } from '../../../services/users';
 import { getAppointmentsByPatient } from '../../../services/appointment';
@@ -98,9 +98,10 @@ const AddPrescription = () => {
     setFormData({ ...formData, Id_Appointment: value ? value._id : '' });
   };
 
-    const handleBack = () => {
+  const handleBack = () => {
     router.back(); // Redirige a la página anterior
   };
+
   useEffect(() => {
     const isValid =
       formData.Patient &&
@@ -199,85 +200,89 @@ const AddPrescription = () => {
       {loading ? (
         <Loading />
       ) : (
-        <Box sx={{ mt: 8 }}>
-          <Typography variant="h4" component="h1" gutterBottom>
-            Add New Prescription
-          </Typography>
-          {error && <Alert severity="error">{error}</Alert>}
-          <Autocomplete
-            options={patients}
-            getOptionLabel={(option) => option.userName || ''}
-            onChange={handlePatientChange}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Patient"
-                variant="outlined"
-                fullWidth
-                margin="normal"
-                required
-              />
-            )}
-          />
-          <TextField
-            label="Age"
-            name="Age"
-            type="number"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Age || ''}
-            onChange={handleChange}
-            required
-          />
-          <Autocomplete
-            options={appointments || []}
-            getOptionLabel={(option) => `${new Date(option.Date_Appointment).toLocaleString()} - ${option.Appointment_status}`}
-            onChange={handleAppointmentChange}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Appointment"
-                variant="outlined"
-                fullWidth
-                margin="normal"
-                required
-              />
-            )}
-          />
-          <TextField
-            label="Medicine"
-            name="Medicine"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Medicine || ''}
-            onChange={handleChange}
-            required
-          />
-          <TextField
-            label="Prescription"
-            name="Prescription"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Prescription || ''}
-            onChange={handleChange}
-            required
-          />
-          <Button
-            variant="contained"
-            color={isFormValid ? 'success' : 'primary'}
-            onClick={handleAdd}
-            disabled={!isFormValid || loading}
-            sx={{ mt: 2 }}
-          >
-            Add
-          </Button>
-          <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
-            Back
-          </Button>
-        </Box>
+        <Card sx={{ borderRadius: 4, boxShadow: 3, mt: 4, p: 2 }}>
+          <CardContent>
+            <Typography variant="h4" component="h1" gutterBottom align="center">
+              Add New Prescription
+            </Typography>
+            {error && <Alert severity="error">{error}</Alert>}
+            <Autocomplete
+              options={patients}
+              getOptionLabel={(option) => option.userName || ''}
+              onChange={handlePatientChange}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Patient"
+                  variant="outlined"
+                  fullWidth
+                  margin="normal"
+                  required
+                />
+              )}
+            />
+            <TextField
+              label="Age"
+              name="Age"
+              type="number"
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.Age || ''}
+              onChange={handleChange}
+              required
+            />
+            <Autocomplete
+              options={appointments || []}
+              getOptionLabel={(option) =>
+                `${new Date(option.Date_Appointment).toLocaleString()} - ${option.Appointment_status}`
+              }
+              onChange={handleAppointmentChange}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Appointment"
+                  variant="outlined"
+                  fullWidth
+                  margin="normal"
+                  required
+                />
+              )}
+            />
+            <TextField
+              label="Medicine"
+              name="Medicine"
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.Medicine || ''}
+              onChange={handleChange}
+              required
+            />
+            <TextField
+              label="Prescription"
+              name="Prescription"
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.Prescription || ''}
+              onChange={handleChange}
+              required
+            />
+            <Button
+              variant="contained"
+              color={isFormValid ? 'success' : 'primary'}
+              onClick={handleAdd}
+              disabled={!isFormValid || loading}
+              sx={{ mt: 2 }}
+            >
+              Add
+            </Button>
+            <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
+              Back
+            </Button>
+          </CardContent>
+        </Card>
       )}
     </Container>
   );

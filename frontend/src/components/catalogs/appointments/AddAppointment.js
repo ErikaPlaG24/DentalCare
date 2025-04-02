@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { Container, TextField, Button, Typography, Box, Alert, Autocomplete, MenuItem } from '@mui/material';
+import { Container, TextField, Button, Typography, Box, Alert, Autocomplete, MenuItem, Card, CardContent } from '@mui/material';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { addAppointment, getAvailableSlots } from '../../../services/appointment';
@@ -53,22 +53,21 @@ const AddAppointment = () => {
       const currentDate = new Date();
       const isToday = formData.Date_Appointment.toDateString() === currentDate.toDateString();
 
-      // Filtra los horarios disponibles excluyendo los seleccionados previamente y horarios pasados
       const filteredSlots = result.availableSlots.filter((slot) => {
-        if (selectedTimes.includes(slot)) return false; // Excluye horarios seleccionados previamente
+        if (selectedTimes.includes(slot)) return false;
         if (isToday) {
           const [hour, minute] = slot.split(':').map(Number);
           const slotTime = new Date();
           slotTime.setHours(hour, minute, 0, 0);
-          return slotTime > currentDate; // Excluye horarios pasados si es hoy
+          return slotTime > currentDate;
         }
         return true;
       });
 
-      setAvailableTimes(filteredSlots || []); // Actualiza los horarios disponibles
+      setAvailableTimes(filteredSlots || []);
     } catch (error) {
       console.error('Error fetching available slots:', error);
-      setAvailableTimes([]); // Limpia los horarios si hay un error
+      setAvailableTimes([]);
     }
   };
 
@@ -103,15 +102,15 @@ const AddAppointment = () => {
       const formattedDate = formData.Date_Appointment.toISOString().split('T')[0];
       const appointmentData = {
         ...formData,
-        Date_Appointment: `${formattedDate}T${formData.Time_Appointment}:00`, // Combina fecha y hora
+        Date_Appointment: `${formattedDate}T${formData.Time_Appointment}:00`,
       };
 
       const appointment = await addAppointment(appointmentData);
       if (appointment) {
-        setSelectedTimes([...selectedTimes, formData.Time_Appointment]); // Agrega el horario seleccionado
+        setSelectedTimes([...selectedTimes, formData.Time_Appointment]);
         setError('');
-        await fetchAvailableSlots(); // Actualiza los horarios disponibles
-        router.push('/assistent'); // Redirige al listado de citas
+        await fetchAvailableSlots();
+        router.push('/assistent');
       } else {
         setError('Error adding appointment.');
       }
@@ -132,90 +131,94 @@ const AddAppointment = () => {
 
   return (
     <Container maxWidth="sm">
-      {loading ? <Loading /> :
-        <Box sx={{ mt: 8 }}>
-          <Typography variant="h4" component="h1" gutterBottom>
-            Add New Appointment
-          </Typography>
-          {error && <Alert severity="error">{error}</Alert>}
-          <Autocomplete
-            options={patients}
-            getOptionLabel={(option) => option.userName}
-            onChange={handlePatientChange}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Patient"
-                variant="outlined"
-                fullWidth
-                margin="normal"
-                required
-              />
-            )}
-          />
-          <Autocomplete
-            options={doctors}
-            getOptionLabel={(option) => option.userName}
-            onChange={handleDoctorChange}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Doctor"
-                variant="outlined"
-                fullWidth
-                margin="normal"
-                required
-              />
-            )}
-          />
-          <DatePicker
-            selected={formData.Date_Appointment}
-            onChange={(date) => setFormData({ ...formData, Date_Appointment: date })}
-            inline
-            filterDate={(date) => {
-              const day = date.getDay();
-              return day !== 0 && day !== 6; // Deshabilita domingos (0) y sábados (6)
-            }}
-            minDate={new Date()} // Deshabilita días pasados
-          />
-          <TextField
-            label="Time"
-            name="Time_Appointment"
-            select
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Time_Appointment || ''}
-            onChange={(e) => setFormData({ ...formData, Time_Appointment: e.target.value })}
-            required
-          >
-            {availableTimes.length > 0 ? (
-              availableTimes.map((time) => (
-                <MenuItem key={time} value={time}>
-                  {time}
-                </MenuItem>
-              ))
-            ) : (
-              <MenuItem disabled>No available times</MenuItem>
-            )}
-          </TextField>
-          <TextField
-            label="Comments"
-            name="Comments"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            value={formData.Comments}
-            onChange={handleChange}
-          />
-          <Button variant="contained" color="primary" onClick={handleAdd} disabled={loading} sx={{ mt: 2 }}>
-            Add
-          </Button>
-          <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
-            Back
-          </Button>
-        </Box>
-      }
+      {loading ? (
+        <Loading />
+      ) : (
+        <Card sx={{ borderRadius: 4, boxShadow: 3, mt: 4, p: 2 }}>
+          <CardContent>
+            <Typography variant="h4" component="h1" gutterBottom align="center">
+              Add New Appointment
+            </Typography>
+            {error && <Alert severity="error">{error}</Alert>}
+            <Autocomplete
+              options={patients}
+              getOptionLabel={(option) => option.userName}
+              onChange={handlePatientChange}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Patient"
+                  variant="outlined"
+                  fullWidth
+                  margin="normal"
+                  required
+                />
+              )}
+            />
+            <Autocomplete
+              options={doctors}
+              getOptionLabel={(option) => option.userName}
+              onChange={handleDoctorChange}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Doctor"
+                  variant="outlined"
+                  fullWidth
+                  margin="normal"
+                  required
+                />
+              )}
+            />
+            <DatePicker
+              selected={formData.Date_Appointment}
+              onChange={(date) => setFormData({ ...formData, Date_Appointment: date })}
+              inline
+              filterDate={(date) => {
+                const day = date.getDay();
+                return day !== 0 && day !== 6;
+              }}
+              minDate={new Date()}
+            />
+            <TextField
+              label="Time"
+              name="Time_Appointment"
+              select
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.Time_Appointment || ''}
+              onChange={(e) => setFormData({ ...formData, Time_Appointment: e.target.value })}
+              required
+            >
+              {availableTimes.length > 0 ? (
+                availableTimes.map((time) => (
+                  <MenuItem key={time} value={time}>
+                    {time}
+                  </MenuItem>
+                ))
+              ) : (
+                <MenuItem disabled>No available times</MenuItem>
+              )}
+            </TextField>
+            <TextField
+              label="Comments"
+              name="Comments"
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              value={formData.Comments}
+              onChange={handleChange}
+            />
+            <Button variant="contained" color="primary" onClick={handleAdd} disabled={loading} sx={{ mt: 2 }}>
+              Add
+            </Button>
+            <Button variant="outlined" color="secondary" onClick={handleBack} sx={{ mt: 2, ml: 2 }}>
+              Back
+            </Button>
+          </CardContent>
+        </Card>
+      )}
     </Container>
   );
 };

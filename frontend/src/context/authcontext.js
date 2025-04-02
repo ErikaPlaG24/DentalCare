@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 import Cookies from 'js-cookie';
 import jwt from 'jsonwebtoken';
-import { useRouter } from 'next/router';
+
 
 export const AuthContext = createContext();
 

@@ -1,12 +1,10 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { useRouter } from 'next/router';
-import { Container, Typography, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, IconButton } from '@mui/material';
+import { Container, Typography, Button, Grid, Card, CardContent, CardActions, IconButton, Avatar } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { getActivities, deleteActivity } from '../../../services/activities';
-import { AppBar, Toolbar } from '@mui/material';
-import { Box } from '@mui/system';
-import { AuthContext } from '../../../context/authcontext'; // Importa el contexto de autenticación
+import { AuthContext } from '../../../context/authcontext';
 
 const stateMapping = {
   pendiente: 'Pendiente',
@@ -70,60 +68,55 @@ const ActivityList = () => {
   };
 
   return (
-    <Box sx={{ display: 'flex' }}>
-      {/* Barra lateral */}
-      <AppBar position="fixed" sx={{ width: '200px', backgroundColor: '#A8E6CF' }}>
-        
-          
-            
-      </AppBar>
+    <Container>
+      <Typography variant="h4" component="h1" gutterBottom align="center" sx={{ mt: 4 }}>
+        Activities
+      </Typography>
+      <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
+        Add New Activity
+      </Button>
 
-      {/* Contenido principal */}
-      <Container sx={{ marginLeft: '220px', paddingTop: '20px' }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Activities
-        </Typography>
-        <Button variant="contained" color="primary" onClick={handleAdd} sx={{ mb: 2 }}>
-          Add New Activity
-        </Button>
-
-        {loading ? (
-          <Typography>Loading...</Typography>
-        ) : (
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Actions</TableCell>
-                  <TableCell>Id user</TableCell>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Message</TableCell>
-                  <TableCell>Status</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {activities.map((activity) => (
-                  <TableRow key={activity._id}>
-                    <TableCell>
-                      <IconButton color="primary" onClick={() => handleEdit(activity._id)} sx={{ mr: 1 }}>
-                        <EditIcon />
-                      </IconButton>
-                      <IconButton color="error" onClick={() => handleDelete(activity._id)}>
-                        <DeleteIcon />
-                      </IconButton>
-                    </TableCell>
-                    <TableCell>{activity.id_user}</TableCell>
-                    <TableCell>{activity.name}</TableCell>
-                    <TableCell>{activity.message}</TableCell>
-                    <TableCell>{stateMapping[activity.status]}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        )}
-      </Container>
-    </Box>
+      {loading ? (
+        <Typography align="center">Loading...</Typography>
+      ) : activities.length === 0 ? (
+        <Typography align="center">No activities available.</Typography>
+      ) : (
+        <Grid container spacing={3} sx={{ mt: 2 }}>
+          {activities.map((activity) => (
+            <Grid item xs={12} sm={6} md={4} key={activity._id}>
+              <Card sx={{ borderRadius: 4, boxShadow: 3 }}>
+                <CardContent>
+                  <Grid container spacing={2} alignItems="center">
+                    <Grid item>
+                      <Avatar sx={{ bgcolor: 'primary.main', width: 56, height: 56 }}>
+                        {activity.name?.charAt(0) || '?'}
+                      </Avatar>
+                    </Grid>
+                    <Grid item xs>
+                      <Typography variant="h6">{activity.name || 'No Name'}</Typography>
+                      <Typography variant="body2" color="textSecondary">
+                        {activity.message || 'No Message'}
+                      </Typography>
+                    </Grid>
+                  </Grid>
+                  <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
+                    Status: {stateMapping[activity.status] || 'Unknown Status'}
+                  </Typography>
+                </CardContent>
+                <CardActions>
+                  <IconButton color="primary" onClick={() => handleEdit(activity._id)}>
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton color="error" onClick={() => handleDelete(activity._id)}>
+                    <DeleteIcon />
+                  </IconButton>
+                </CardActions>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      )}
+    </Container>
   );
 };
 

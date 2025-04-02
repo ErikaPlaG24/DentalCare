@@ -7,7 +7,6 @@ const userRoutes = require('./src/routes/userRoutes');
 const prescriptionRoutes = require('./src/routes/prescriptionRoutes');
 const activityRoutes = require('./src/routes/activityRoutes');
 const appointmentRoutes = require('./src/routes/appointmentRoutes');
-const diagnosticRoutes = require('./src/routes/diagnosticRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const cors = require('cors');
 
@@ -27,7 +26,6 @@ app.use('/api', userRoutes);
 app.use('/api', prescriptionRoutes);
 app.use('/api', activityRoutes);
 app.use('/api', appointmentRoutes);
-app.use('/api', diagnosticRoutes);
 app.use('/api', authRoutes);
 
 // Integrar Swagger
